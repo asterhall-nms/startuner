@@ -1,4 +1,8 @@
-# NMS Mod Config Menu
+<img src="ui/icon.svg" width="96" alt="">
+
+# Startuner
+
+**Réglages de mods pour No Man's Sky**, anciennement NMS Mod Config Menu
 
 [English](README.md) | **Français**
 
