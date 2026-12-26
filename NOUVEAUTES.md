@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.12.0
+
+### English
+
+- Go straight to Starwright, my save editor: the button at the bottom left opens it, or brings it to the front if it is already open. If you don't have it, the button takes you to its page.
+- Starwright has a similar button to come back here. Open each tool once in its latest version so that they can find each other.
+
+### Français
+
+- Passe directement à Starwright, mon éditeur de sauvegarde : le bouton en bas à gauche l'ouvre, ou le ramène devant s'il est déjà ouvert. Si tu ne l'as pas, le bouton t'emmène sur sa page.
+- Starwright a un bouton semblable pour revenir ici. Ouvre une fois chaque outil dans sa dernière version pour qu'ils se trouvent.
+
 ## 1.11.0
 
 ### English

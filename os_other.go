@@ -17,15 +17,17 @@ func osName() string { return "Test" }
 
 func validExe(b []byte) bool { return len(b) > 1<<20 }
 
-func dataDir() string         { return os.Getenv("NMSC_DATA") }
-func systemLang() string      { return os.Getenv("NMSC_LANG") }
-func fatal(s string)          { fmt.Println(s) }
-func gameRunning() bool       { _, e := os.Stat(os.Getenv("NMSC_RUNFILE")); return e == nil }
-func findGame() string        { return os.Getenv("NMSC_GAME") }
-func findAmumss() string      { return os.Getenv("NMSC_AMUMSS") }
-func openFolder(string) error { return nil }
-func openText(p string) error { return openURL(p) }
-func openURL(u string) error  { return os.WriteFile("/tmp/t/url", []byte(u), 0o644) }
+func dataDir() string          { return os.Getenv("NMSC_DATA") }
+func linkDir() string          { return os.Getenv("NMSC_LINK") }
+func showWindowOf(string) bool { return false }
+func systemLang() string       { return os.Getenv("NMSC_LANG") }
+func fatal(s string)           { fmt.Println(s) }
+func gameRunning() bool        { _, e := os.Stat(os.Getenv("NMSC_RUNFILE")); return e == nil }
+func findGame() string         { return os.Getenv("NMSC_GAME") }
+func findAmumss() string       { return os.Getenv("NMSC_AMUMSS") }
+func openFolder(string) error  { return nil }
+func openText(p string) error  { return openURL(p) }
+func openURL(u string) error   { return os.WriteFile("/tmp/t/url", []byte(u), 0o644) }
 func buildCmd(dir string, opts []string) *exec.Cmd {
 	c := exec.Command(os.Getenv("NMSC_BUILD"), opts...)
 	c.Dir = dir

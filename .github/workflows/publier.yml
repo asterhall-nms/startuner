@@ -1,8 +1,9 @@
 name: Publier
-# Publie une version quand le numéro change dans update.go.
+# Essaie chaque demande de fusion. Publie une version quand le numéro change dans update.go.
 on:
   push:
     branches: [main, essai]
+  pull_request:
 permissions:
   contents: write
 jobs:

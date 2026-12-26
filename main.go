@@ -60,6 +60,7 @@ func main() {
 	}
 	host := ln.Addr().String()
 	go cleanOld()
+	go writeLink(linkDir())
 	restart := make(chan string, 1)
 	var rel *Release
 
@@ -349,6 +350,13 @@ func main() {
 			a.bld.reset()
 		}
 		return ok(err, nil)
+	})
+	api("editor", func(q req) (any, error) {
+		if q.Name == "get" {
+			return map[string]any{}, openURL(editorURL)
+		}
+		s, err := a.openEditor(linkDir())
+		return map[string]any{"editor": s}, err
 	})
 	api("play", func(q req) (any, error) { return map[string]any{}, openURL("steam://rungameid/275850") })
 
