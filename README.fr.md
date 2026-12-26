@@ -1,4 +1,8 @@
-# NMS Mod Config Menu
+<img src="ui/icon.svg" width="96" alt="">
+
+# Startuner
+
+**Réglages de mods pour No Man's Sky**, anciennement NMS Mod Config Menu
 
 [English](README.md) | **Français**
 
@@ -86,7 +90,7 @@ Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous le
 
 ## Tu aimeras peut-être aussi
 
-**[NMS Save Editor](https://github.com/clement669/nms-save-editor/blob/main/README.fr.md)**, mon autre outil pour No Man's Sky : un éditeur de sauvegarde graphique. Équipe ton vaisseau en un clic, construis-en un nouveau en 3D, retrouve n'importe quel objet, enregistre, joue.
+**[Starwright](https://github.com/clement669/nms-save-editor/blob/main/README.fr.md)** (d'abord nommé NMS Save Editor), mon autre outil pour No Man's Sky, à un clic d'ici grâce au bouton en bas à gauche : un éditeur de sauvegarde graphique. Équipe ton vaisseau en un clic, construis-en un nouveau en 3D, retrouve n'importe quel objet, enregistre, joue.
 
 ## Licence
 

@@ -1,4 +1,8 @@
-# NMS Mod Config Menu
+<img src="ui/icon.svg" width="96" alt="">
+
+# Startuner
+
+**Mod Settings for No Man's Sky**, formerly NMS Mod Config Menu
 
 **English** | [Français](README.fr.md)
 
@@ -86,7 +90,7 @@ The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with e
 
 ## You may also like
 
-**[NMS Save Editor](https://github.com/clement669/nms-save-editor)**, my other No Man's Sky tool: a graphical save editor. Equip your ship in one click, build a new one in 3D, find any item, save, play.
+**[Starwright](https://github.com/clement669/nms-save-editor)** (first called NMS Save Editor), my other No Man's Sky tool, one click away with the button at the bottom left: a graphical save editor. Equip your ship in one click, build a new one in 3D, find any item, save, play.
 
 ## Licence
 

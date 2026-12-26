@@ -1,8 +1,9 @@
 name: Publier
-# Publie une version quand le numéro change dans update.go.
+# Essaie chaque demande de fusion. Publie une version quand le numéro change dans update.go.
 on:
   push:
     branches: [main, essai]
+  pull_request:
 permissions:
   contents: write
 jobs:
@@ -48,6 +49,6 @@ jobs:
           v='${{ steps.v.outputs.v }}'
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o brut.exe .
           npm ci --prefix build
-          node build/ressources.mjs brut.exe NMS-Mod-Config-Menu.exe "$v"
+          node build/ressources.mjs brut.exe Startuner.exe "$v"
           awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
-          gh release create "v$v" NMS-Mod-Config-Menu.exe --title "Version $v" --notes-file notes.txt
+          gh release create "v$v" Startuner.exe --title "Version $v" --notes-file notes.txt

@@ -25,9 +25,53 @@ func validExe(b []byte) bool { return len(b) > 1<<20 && b[0] == 'M' && b[1] == '
 
 func dataDir() string { return filepath.Join(os.Getenv("LOCALAPPDATA"), "NMSModConfig") }
 
+// linkDir est commun à cet outil et à l'éditeur de sauvegarde, qui y écrit aussi : ne pas le renommer.
+func linkDir() string { return filepath.Join(os.Getenv("LOCALAPPDATA"), "NMS Tools") }
+
+// exeOf donne le programme d'un processus.
+func exeOf(pid uint32) string {
+	h, err := syscall.OpenProcess(0x1000, false, pid) // PROCESS_QUERY_LIMITED_INFORMATION
+	if err != nil {
+		return ""
+	}
+	defer syscall.CloseHandle(h)
+	buf := make([]uint16, 32768)
+	n := uint32(len(buf))
+	if r, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("QueryFullProcessImageNameW").Call(uintptr(h), 0, uintptr(unsafe.Pointer(&buf[0])), uintptr(unsafe.Pointer(&n))); r == 0 {
+		return ""
+	}
+	return syscall.UTF16ToString(buf[:n])
+}
+
+// showWindowOf ramène devant la fenêtre d'un programme déjà ouvert.
+func showWindowOf(exe string) bool {
+	var h uintptr
+	for {
+		h, _, _ = user32.NewProc("FindWindowExW").Call(0, h, 0, 0) // fenêtre principale suivante
+		if h == 0 {
+			return false
+		}
+		visible, _, _ := user32.NewProc("IsWindowVisible").Call(h)
+		owner, _, _ := user32.NewProc("GetWindow").Call(h, 4) // GW_OWNER
+		if visible == 0 || owner != 0 {
+			continue
+		}
+		var pid uint32
+		user32.NewProc("GetWindowThreadProcessId").Call(h, uintptr(unsafe.Pointer(&pid)))
+		if pid == 0 || !strings.EqualFold(exeOf(pid), exe) {
+			continue
+		}
+		if min, _, _ := user32.NewProc("IsIconic").Call(h); min != 0 {
+			user32.NewProc("ShowWindowAsync").Call(h, 9) // SW_RESTORE
+		}
+		user32.NewProc("SetForegroundWindow").Call(h)
+		return true
+	}
+}
+
 func fatal(s string) {
 	t, _ := syscall.UTF16PtrFromString(s)
-	c, _ := syscall.UTF16PtrFromString("NMS Mod Config Menu")
+	c, _ := syscall.UTF16PtrFromString("Startuner")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
 }
 

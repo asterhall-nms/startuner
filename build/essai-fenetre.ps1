@@ -14,15 +14,17 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 }
 '@
 $g = "$env:TEMP\jeu"; $m = "$g\GAMEDATA\MODS\0-Ultra Base Building\GLOBALS"
 New-Item -ItemType Directory -Force $m, "$g\Binaries\SETTINGS", "$env:LOCALAPPDATA\NMSModConfig" | Out-Null
 '<Data template="cGcDebugOptions"><Property name="DisableBaseBuildingLimits" value="true" /><Property name="BaseDownloadTimeout" value="120.000000" /><Property name="DisableBasePowerRequirements" value="false" /></Data>' | Set-Content "$m\GCDEBUGOPTIONS.GLOBAL.EXML"
 @{ Game = $g; Lang = 'fr' } | ConvertTo-Json | Set-Content -Encoding ascii "$env:LOCALAPPDATA\NMSModConfig\config.json"
+$env:NMSC_PORT = '45873'; $env:NMSC_TOKEN = 'essai' * 6
 $p = Start-Process -PassThru $args[0] -RedirectStandardError "$env:TEMP\err.txt" -RedirectStandardOutput "$env:TEMP\out.txt"
 $h = [IntPtr]::Zero
-foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'NMS Mod Config Menu'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
+foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'Startuner'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
 if ($h -eq 0) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'pas de fenêtre' }
 foreach ($i in 1..2) { Start-Sleep 3; $n = (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count; $k = (Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | Group-Object State | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '; "t$($i*3) webview=$n reseau=$k" }
 Get-Content "$env:TEMP\err.txt", "$env:TEMP\out.txt" | Select-Object -First 40
@@ -37,6 +39,20 @@ function Mouse($x, $y, $f) { [void][W]::SetCursorPos($x, $y); Start-Sleep -Milli
 $r = Rect; $c = New-Object W+R; [void][W]::GetClientRect($h, [ref]$c)
 "ecran $([System.Windows.Forms.Screen]::PrimaryScreen.Bounds) fenetre $($r.l),$($r.t),$($r.r),$($r.b) client $($c.r)x$($c.b)"
 Shot 'a'
+# passer à l'éditeur de sauvegarde, imité par une petite fenêtre
+$l = "$env:LOCALAPPDATA\NMS Tools"; "note $((Get-Content -Raw "$l\mod-settings.txt") -eq (Get-Item $args[0]).FullName)"
+$d = "$env:TEMP\Éditeur été"; New-Item -ItemType Directory -Force $d | Out-Null; $e = (Get-Item $d).FullName + '\Faux éditeur.exe'
+powershell -NoProfile -Command { param($f) Add-Type -OutputAssembly $f -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms 'public static class F { [System.STAThread] public static void Main() { System.Windows.Forms.Application.Run(new System.Windows.Forms.Form { Text = "Faux" }); } }' } -args $e
+function Editeur { (Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:45873/api/editor' -Headers @{ 'X-Token' = $env:NMSC_TOKEN } -Body '{}').editor }
+function Verifie($n, $v) { "$n $v"; if (-not $v) { $script:rate = $true } }
+Remove-Item "$l\save-editor.txt" -ErrorAction SilentlyContinue; Verifie 'editeur absent' ((Editeur) -eq 'absent')
+[IO.File]::WriteAllText("$l\save-editor.txt", $e); Verifie 'editeur lance' ((Editeur) -eq 'started'); Start-Sleep 4
+$f = @(Get-Process 'Faux éditeur'); Verifie 'une fenetre' ($f.Count -eq 1 -and $f[0].MainWindowHandle -ne 0); $w = $f[0].MainWindowHandle
+[void][W]::ShowWindow($w, 6); Start-Sleep 1; Verifie 'editeur reduit' ([W]::IsIconic($w))
+Verifie 'editeur retrouve' ((Editeur) -eq 'front'); Start-Sleep 1
+Verifie 'editeur devant' (-not [W]::IsIconic($w) -and [W]::GetForegroundWindow() -eq $w -and @(Get-Process 'Faux éditeur').Count -eq 1)
+$f | Stop-Process; Start-Sleep 1
+if ($rate) { throw 'liaison avec l''éditeur' }
 # déplacer par le bandeau
 Mouse ($r.l + 500) ($r.t + 20) @(2); Start-Sleep -Milliseconds 300
 foreach ($i in 1..8) { [void][W]::SetCursorPos($r.l + 500 - 5 * $i, $r.t + 20 + 5 * $i); Start-Sleep -Milliseconds 60 }
