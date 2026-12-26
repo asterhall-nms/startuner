@@ -313,7 +313,7 @@
   "gift_updb": "Mettre à jour",
   "gift_updd": "{m} est à jour.",
   "cp_doc": "Lire le guide des auteurs",
-  "tp_head": "Infos pour NMS Mod Config Menu. Remplis ce que tu veux, laisse le reste vide.",
+  "tp_head": "Infos pour Startuner. Remplis ce que tu veux, laisse le reste vide.",
   "tp_guide": "Tous les mots-clés sont expliqués ici : {u}",
   "tp_preset": "Pour ajouter un préréglage, écris une ligne qui commence par arobase et preset, par exemple :",
   "tp_example": "preset Rapide = {n} 10",

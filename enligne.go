@@ -138,7 +138,7 @@ func issueURL(title, body string) string {
 func (a *App) report() string {
 	var b strings.Builder
 	b.WriteString("<!-- " + T("rp_h") + " -->\n\n\n---\n")
-	b.WriteString("NMS Mod Config Menu " + version + ", " + osName() + ", " + a.lang + "\n\n")
+	b.WriteString("Startuner " + version + ", " + osName() + ", " + a.lang + "\n\n")
 	for _, m := range a.cur.Mods {
 		s := "off"
 		if m.Enabled {

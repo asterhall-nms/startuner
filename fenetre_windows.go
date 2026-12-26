@@ -205,7 +205,7 @@ func runWindow(url, data string, pos WinPos, save func(WinPos)) {
 	cursor, _, _ := user32.NewProc("LoadCursorW").Call(0, 32512)
 	brush, _, _ := syscall.NewLazyDLL("gdi32.dll").NewProc("CreateSolidBrush").Call(uintptr(bg[0]) | uintptr(bg[1])<<8 | uintptr(bg[2])<<16)
 	name, _ := syscall.UTF16PtrFromString("NMSModConfigMenu")
-	title, _ := syscall.UTF16PtrFromString("NMS Mod Config Menu")
+	title, _ := syscall.UTF16PtrFromString("Startuner")
 	wc := struct {
 		size, style            uint32
 		proc                   uintptr

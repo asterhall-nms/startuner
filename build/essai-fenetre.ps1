@@ -24,7 +24,7 @@ New-Item -ItemType Directory -Force $m, "$g\Binaries\SETTINGS", "$env:LOCALAPPDA
 $env:NMSC_PORT = '45873'; $env:NMSC_TOKEN = 'essai' * 6
 $p = Start-Process -PassThru $args[0] -RedirectStandardError "$env:TEMP\err.txt" -RedirectStandardOutput "$env:TEMP\out.txt"
 $h = [IntPtr]::Zero
-foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'NMS Mod Config Menu'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
+foreach ($i in 1..60) { Start-Sleep -Milliseconds 500; $h = [W]::FindWindow('NMSModConfigMenu', 'Startuner'); if ($h -ne 0 -and [W]::IsWindowVisible($h)) { break } }
 if ($h -eq 0) { Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle; throw 'pas de fenêtre' }
 foreach ($i in 1..2) { Start-Sleep 3; $n = (Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count; $k = (Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue | Group-Object State | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' '; "t$($i*3) webview=$n reseau=$k" }
 Get-Content "$env:TEMP\err.txt", "$env:TEMP\out.txt" | Select-Object -First 40

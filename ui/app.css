@@ -29,7 +29,7 @@ button,summary,select,label.pick,.sw input,.dots input,.range input{cursor:point
 body{grid-template-rows:38px minmax(0,1fr)}
 body #side,body main{height:auto;min-height:0}
 #top{grid-column:1/-1;display:flex;align-items:stretch;user-select:none;background:var(--side);color:var(--sideink)}
-#brand{flex:none;width:278px;display:flex;align-items:center;gap:9px;padding-left:18px;font-size:13px;color:var(--sidesoft)}#brand img{width:16px;height:16px}
+#brand{flex:none;width:278px;display:flex;align-items:center;gap:9px;padding-left:18px;font:700 15px Display,"Segoe UI",sans-serif;color:var(--sideink)}#brand img{width:24px;height:24px}
 #top .win{width:46px;border:0;background:none;display:grid;place-items:center;transition:background-color .12s}
 #top button:focus-visible{outline-offset:-3px}
 #prof{align-self:center;display:flex;align-items:center;gap:8px;height:28px;max-width:280px;margin-left:12px;padding:0 10px;border:0;border-radius:6px;background:none;font-size:13.5px;font-weight:600;transition:background-color .12s}#prof[aria-expanded=true]{background:var(--side2)}
