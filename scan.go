@@ -38,6 +38,14 @@ type Mod struct {
 	Content int          `json:"content"` // valeurs non affichées
 	Params  []*Param     `json:"params"`
 
+	Asks    bool     `json:"asks"`            // l'auteur demande qu'il soit chargé en premier
+	Lead    bool     `json:"lead"`            // chargé avant tous ceux qui n'ont rien demandé
+	First   bool     `json:"first"`           // chargé avant tous les autres
+	Ahead   []string `json:"ahead,omitempty"` // les autres mods de tête chargés avant lui
+	Models  int      `json:"models"`          // modèles 3D, pour l'ordre automatique
+	Undo    bool     `json:"undo"`            // placé par l'outil, on peut revenir en arrière
+	Refused bool     `json:"refused"`         // le joueur ne veut pas suivre la demande
+
 	dir   string
 	files []modFile // ce que le mod change dans le jeu
 	infos string    // son nmsMCM_infos.txt, s'il en a un
@@ -136,6 +144,7 @@ func (a *App) scan() *State {
 	if !s.AllOff {
 		s.Clashes = a.clashes(s.Mods)
 	}
+	a.leads(s.Mods)
 	a.compare(s.Mods)
 	for _, m := range s.Mods {
 		for i, p := range m.Params {
@@ -229,6 +238,9 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		rel, _ := filepath.Rel(m.dir, p)
 		if to, whole, ok := asGameFile(rel); ok {
 			if st, err := d.Info(); err == nil {
+				if strings.HasSuffix(to, ".SCENE") {
+					m.Models++
+				}
 				m.files = append(m.files, modFile{to, p, whole, fmt.Sprint(st.ModTime().UnixNano(), ":", st.Size())})
 			}
 		}

@@ -13,7 +13,7 @@ import (
 // Un mod parle à l'outil par de simples commentaires : @info, @range, @preset…
 // Leur texte devient un Manifest, le même que celui de nms-mod-config.json.
 
-var headTags = []string{"mod", "author", "about", "nexus", "setting", "group", "preset"}
+var headTags = []string{"mod", "author", "about", "nexus", "first", "setting", "group", "preset"}
 
 // @section range les réglages qui suivent, ou la seule valeur qu'il accompagne.
 var valueTags = []string{"label", "info", "warning", "vanilla", "range", "limits", "step", "unit", "advanced", "section"}
@@ -231,7 +231,7 @@ func (f *Manifest) read(text string, s *Setting) {
 			}
 			continue
 		}
-		if t.text == "" && t.name != "advanced" && t.name != "setting" { // modèle pas encore rempli
+		if t.text == "" && t.name != "advanced" && t.name != "first" && t.name != "setting" { // modèle pas encore rempli
 			if t.name == "preset" && t.lang == "" {
 				keep()
 				key, ps, s = "", nil, nil
@@ -257,6 +257,9 @@ func (f *Manifest) read(text string, s *Setting) {
 			continue
 		case "nexus":
 			f.Nexus, _ = strconv.Atoi(regexp.MustCompile(`\d+$`).FindString(t.text))
+			continue
+		case "first":
+			f.First = t.text != "no" && t.text != "false"
 			continue
 		case "group":
 			id, n, _ := strings.Cut(t.text, " ")

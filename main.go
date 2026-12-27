@@ -174,7 +174,24 @@ func main() {
 		b, err := a.save(q.Changes)
 		return ok(err, map[string]any{"build": b})
 	})
-	api("toggle", func(q req) (any, error) { return ok(a.toggle(q.ID, q.Enabled), nil) })
+	api("toggle", func(q req) (any, error) {
+		first, err := a.toggle(q.ID, q.Enabled)
+		return ok(err, map[string]any{"first": first})
+	})
+	api("first", func(q req) (any, error) {
+		if a.cur == nil {
+			return nil, errChanged()
+		}
+		switch q.Name {
+		case "order":
+			return ok(a.orderFirst(q.Folders), nil)
+		case "undo":
+			return ok(a.unlift(q.ID), nil)
+		case "asks":
+			return ok(a.followAsks(), nil)
+		}
+		return ok(a.loadFirst(q.ID), nil)
+	})
 	api("keep", func(q req) (any, error) { return ok(a.keep(q.ID, q.Enabled), nil) })
 	api("reapply", func(q req) (any, error) {
 		b, n, err := a.reapply(!q.Enabled)

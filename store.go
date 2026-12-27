@@ -24,6 +24,7 @@ type App struct {
 		Theme              string // "", light ou dark
 		NoGift             bool
 		Win                WinPos
+		First              map[string]First // mods à charger en premier, par dossier
 	}
 	bld       builder
 	prof      Profiles
@@ -392,9 +393,11 @@ func setEnabled(b []byte, folder string, on bool) ([]byte, bool) {
 	return b, false
 }
 
-func (a *App) toggle(id string, on bool) error {
+// toggle active ou désactive un mod. S'il demande à être chargé en premier, il est
+// aussi placé, dans la même écriture : first le dit.
+func (a *App) toggle(id string, on bool) (first bool, err error) {
 	if gameRunning() {
-		return errRunning()
+		return false, errRunning()
 	}
 	for _, m := range a.cur.Mods {
 		if m.ID != id {
@@ -403,18 +406,33 @@ func (a *App) toggle(id string, on bool) error {
 		p := a.settingsFile()
 		b, err := os.ReadFile(p)
 		if err != nil {
-			return explain(err, p)
+			return false, explain(err, p)
 		}
 		if nb, done := setEnabled(b, m.Folder, on); done {
 			w := T("bk_off")
 			if on {
 				w = T("bk_on")
 			}
-			return a.commit(m.Name, []string{w}, map[string][]byte{p: nb})
+			lines, under := []string{w}, []string(nil)
+			if on && m.Asks && a.wants(m) {
+				var x []byte
+				if x, under, _ = a.lift(nb, m, false); !bytes.Equal(x, nb) {
+					nb, first, lines = x, true, append(lines, T("bk_lead"))
+				}
+			}
+			if err := a.commit(m.Name, lines, map[string][]byte{p: nb}); err != nil {
+				return false, err
+			}
+			if first {
+				if err := a.lifted(m.Folder, under, false); err != nil {
+					return false, explain(err, "config.json")
+				}
+			}
+			return first, nil
 		}
-		return errors.New(T("e_unlisted"))
+		return false, errors.New(T("e_unlisted"))
 	}
-	return errChanged()
+	return false, errChanged()
 }
 
 func (a *App) allOn() error {

@@ -75,7 +75,7 @@ func TestClashes(t *testing.T) {
 		t.Fatal(o)
 	}
 	// Désactiver l'un des deux met fin au conflit.
-	if err := a.toggle(id("A"), false); err != nil {
+	if _, err := a.toggle(id("A"), false); err != nil {
 		t.Fatal(err)
 	}
 	if n := len(a.rescan().Clashes); n != 1 {

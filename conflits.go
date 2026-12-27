@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 )
 
@@ -415,19 +414,8 @@ func (a *App) exported(mods []*Mod, p string, want []uint64) map[uint64]string {
 
 // reorder donne la main à un mod sur d'autres : il passe juste devant le premier d'entre eux.
 func reorder(b []byte, folder string, over []string) ([]byte, bool) {
-	type ent struct {
-		name string
-		o    int
-		at   int
-	}
-	var l []ent
-	ms := entryRe.FindAllSubmatchIndex(b, -1)
-	for i, x := range ms {
-		o, _ := strconv.Atoi(string(b[x[4]:x[5]]))
-		l = append(l, ent{unxml(string(b[x[2]:x[3]])), o, i})
-	}
-	sort.SliceStable(l, func(i, j int) bool { return l[i].o < l[j].o })
-	from := slices.IndexFunc(l, func(e ent) bool { return strings.EqualFold(e.name, folder) })
+	l := entries(b)
+	from := indexOf(l, folder)
 	to := slices.IndexFunc(l, func(e ent) bool {
 		return slices.ContainsFunc(over, func(f string) bool { return strings.EqualFold(f, e.name) })
 	})
@@ -436,18 +424,10 @@ func reorder(b []byte, folder string, over []string) ([]byte, bool) {
 	}
 	x := l[from]
 	l = slices.Insert(slices.Delete(l, from, from+1), to, x)
-	rank := make([]int, len(ms))
-	for i, e := range l {
-		rank[e.at] = i
+	for i := range l {
+		l[i].o = i
 	}
-	var r []byte
-	last := 0
-	for i, x := range ms {
-		r = append(r, b[last:x[4]]...)
-		r = strconv.AppendInt(r, int64(rank[i]), 10)
-		last = x[5]
-	}
-	return append(r, b[last:]...), true
+	return renumber(b, l), true
 }
 
 func (a *App) prefer(id string, over []string) error {
@@ -475,5 +455,13 @@ func (a *App) prefer(id string, over []string) error {
 	if !done {
 		return errors.New(T("e_unlisted"))
 	}
-	return a.commit(win.Name, []string{T("bk_first", "m", strings.Join(names, ", "))}, map[string][]byte{p: nb})
+	led := win.Lead
+	if err := a.commit(win.Name, []string{T("bk_first", "m", strings.Join(names, ", "))}, map[string][]byte{p: nb}); err != nil {
+		return err
+	}
+	// Gagner un conflit, c'est être lu plus tard : le mod quitte la première place.
+	if m := a.reread(win.Folder); led && m != nil && !m.Lead {
+		return a.forgetFirst(m)
+	}
+	return nil
 }

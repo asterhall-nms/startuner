@@ -244,15 +244,19 @@ function sheet(ps,modId){
 const wire=()=>{const s=svg('svg',{id:'wire','aria-hidden':'true'});return s};
 
 function modPage(m){
-  const can=m.listed&&!m.empty,sw=el('input',{type:'checkbox',role:'switch','aria-label':t('enable_x',{m:m.name}),disabled:!can||running,onchange:async()=>{const on=sw.checked,r=await api('toggle',{id:m.id,enabled:on});if(r){r.on=on;render();toast(t(r.on?'toggled_on':'toggled_off',{m:m.name}))}}});
+  const can=m.listed&&!m.empty,sw=el('input',{type:'checkbox',role:'switch','aria-label':t('enable_x',{m:m.name}),disabled:!can||running,onchange:async()=>{const on=sw.checked,r=await api('toggle',{id:m.id,enabled:on});if(!r)return;render();
+    if(!r.first)return toast(t(on?'toggled_on':'toggled_off',{m:m.name}));
+    const n=S.mods.find(x=>x.id===m.id),alone=!n||n.first;
+    toast(t(alone?'fi_on':'fi_on2',{m:m.name}),{act:alone?[t('fi_undo'),()=>unplace(m)]:[t('fi_see'),()=>show('conflicts')]})}});
   sw.checked=m.enabled&&!m.empty;
   const P=m.params.filter(p=>adv||!p.advanced||edits.has(p.id)),ex=P.filter(p=>p.source==='exml'),lu=P.filter(p=>p.source==='lua'),hid=m.params.filter(p=>p.advanced).length;
   const out=[el('div',{class:'head'},el('div',{},el('div',{class:'title'},el('h1',{},m.name),m.score&&bolt(m)),el('p',{class:'lead'},m.desc||t('no_desc')),m.author&&el('p',{class:'who'},t('by',{a:m.author}))),
       el('div',{class:'state'},!m.tool&&!(m.gift&&!m.nexus)&&el('button',{class:'plain nx',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')),el('span',{},t(m.empty?'s_empty':m.enabled?'s_on':'s_off')),el('span',{class:'sw'},sw,el('s')))),
-    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,m.gift&&el('button',{class:'link',disabled:running,onclick:()=>gift('del')},t('gift_del')))];
+    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,can&&!m.tool&&!leading(m)&&!(m.asks&&!m.refused)&&el('button',{class:'link',onclick:()=>firstBox(m)},t('fi_btn')),m.gift&&el('button',{class:'link',disabled:running,onclick:()=>gift('del')},t('gift_del')))];
   if(m.empty)out.push(note(t(m.vortex?'empty_vortex':'empty_dir')));
   else if(!m.listed)out.push(note(t('unseen')));
   const cl=clashes().filter(c=>c.mods.includes(m.id));
+  out.push(firstNote(m,cl));
   if(cl.length)out.push(note(t('cf_note',{m:[...new Set(cl.flatMap(c=>c.mods).filter(x=>x!==m.id))].map(nameOf).join(', ')}),el('button',{class:'plain',onclick:()=>show('conflicts')},t('cf_see'))));
   if(m.gift&&S.gift.old)out.push(note(t('gift_upd'),el('button',{class:'plain',disabled:running,onclick:()=>gift('add',true)},t('gift_updb'))));
   if(m.bad)out.push(note(t('bad_file',{e:m.bad})));
@@ -402,12 +406,13 @@ const nameOf=id=>(S.mods.find(m=>m.id===id)||{}).name||'';
 const show=v=>{q='';$('#q').value='';view=v;lensP=null;render();jump('#main',0);turn()};
 function conflictsPage(){
   const l=clashes();
-  if(S.allOff||!l.length)return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t(S.allOff?'cf_off':'cf_none'))];
-  return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t('cf_p')),l.map(c=>{
+  if(S.allOff||!l.length)return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t(S.allOff?'cf_off':'cf_none')),firstsList()];
+  return[el('h1',{},t('cf_h')),el('p',{class:'lead'},t('cf_p')),firstsList(),l.map(c=>{
     const names=c.mods.map(nameOf),game=c.items&&c.items.some(x=>x.game!=null),n=names.length,v=(x,s)=>s===''?'':fr(x.neg?flip(s):s);
     const prefer=c.mods.slice(1).map((id,i)=>el('button',{class:'plain',disabled:running,onclick:async()=>{
       if(edits.size)return toast(t('upd_pending'),{err:true});
-      if(await api('prefer',{id,folders:c.mods.filter(x=>x!==id)})){render(true);toast(t('cf_done',{m:nameOf(id)}))}}},t('cf_prefer',{m:names[i+1]})));
+      const was=leading(S.mods.find(m=>m.id===id));
+      if(await api('prefer',{id,folders:c.mods.filter(x=>x!==id)})){render(true);toast(t('cf_done',{m:nameOf(id)})+(was&&!leading(S.mods.find(m=>m.id===id))?' '+t('fi_left'):''))}}},t('cf_prefer',{m:names[i+1]})));
     return el('section',{class:'cf'},el('h2',{},c.mods.map((id,i)=>[i?el('span',{},' / '):null,el('button',{class:'link',onclick:()=>go(id)},names[i])]).flat()),
       el('p',{},c.kind==='values'?tn('cf_values',c.count):t('cf_'+c.kind),' ',!c.sure?t('cf_unsure'):c.kind==='mixed'?null:el('b',{},t('cf_wins',{m:names[0]})+'.')),
       el('p',{class:'path'},c.file),
@@ -416,10 +421,61 @@ function conflictsPage(){
       c.items&&c.count>c.items.length?el('p',{},t('cf_more',{n:(c.count-c.items.length).toLocaleString(LANG)})):null,
       c.sure?el('div',{class:'acts'},prefer):null)})];
 }
+// --- Mods chargés en premier ---
+// En tête parce que l'auteur le demande ou que le joueur l'a choisi, et non par hasard.
+const leading=m=>!!m&&m.lead&&(m.undo||m.asks&&!m.refused);
+const firsts=()=>S.mods.filter(m=>leading(m)&&m.enabled&&!m.empty).sort((a,b)=>b.order-a.order);
+async function place(b,msg,act){
+  if(edits.size)return toast(t('upd_pending'),{err:true});
+  if(!await api('first',b))return false;
+  render(true);toast(msg,act?{act}:{});return true;
+}
+const unplace=m=>place({id:m.id,name:'undo'},t('fi_undone',{m:m.name}));
+const loadFirst=m=>place({id:m.id},t('fi_done',{m:m.name}),[t('fi_undo'),()=>unplace(m)]);
+const followAsks=()=>place({name:'asks'},t('fi_placed'),firsts().length?[t('fi_see'),()=>show('conflicts')]:null);
+function firstNote(m,cl){
+  if(m.empty||m.tool)return null;
+  if(!leading(m)){
+    if(!m.asks||m.refused)return null;
+    return note(t(!m.listed?'fi_unseen':m.enabled?'fi_ask':'fi_later'),m.listed&&m.enabled&&el('button',{class:'plain',disabled:running,onclick:followAsks},t('fi_btn')));
+  }
+  if(!m.enabled)return null;
+  const wins=[...new Set(cl.filter(c=>c.sure&&c.mods[0]!==m.id).map(c=>c.mods[0]))].map(nameOf).join(', ');
+  return el('p',{class:'say first'},m.first?t(m.asks?'fi_is_ask':'fi_is'):t('fi_behind',{m:(m.ahead||[]).map(nameOf).join(', ')}),wins&&' '+t('fi_loses',{m:wins}),' ',
+    firsts().length>1&&[el('button',{class:'link',onclick:()=>show('conflicts')},t('fi_see')),' '],
+    m.undo&&el('button',{class:'link',disabled:running,onclick:()=>unplace(m)},t('fi_undo')));
+}
+function askNote(){
+  const l=S.allOff?[]:S.mods.filter(m=>m.asks&&!m.refused&&!m.lead&&m.listed&&m.enabled&&!m.empty&&!m.tool);
+  return l.length?note(t('fi_home',{m:l.map(m=>m.name).join(', ')}),el('button',{class:'plain',disabled:running,onclick:followAsks},t('fi_btn'))):null;
+}
+// Expliquer avant de faire : l'effet, quand c'est utile, et ce qu'on y perd.
+function firstBox(m){
+  const d=el('dialog',{class:'scoreb','aria-labelledby':'fbh',onclick:e=>{if(e.target===d)d.close()},onclose:()=>d.remove()},
+    el('div',{class:'in'},el('h2',{id:'fbh'},t('fi_h',{m:m.name})),el('p',{},t('fi_p')),el('p',{},t('fi_when')),el('p',{},t('fi_lose')),
+      firsts().length?el('p',{},t('fi_room')):null,running?el('p',{},el('b',{},t('e_running'))):null,
+      el('div',{class:'acts'},el('button',{class:'primary',disabled:running,onclick:()=>{d.close();loadFirst(m)}},t('fi_btn')),el('button',{class:'plain',onclick:()=>d.close()},t('close')))));
+  document.body.append(d);d.showModal();
+}
+// L'ordre entre eux : automatique au départ, puis à la main.
+function firstsList(){
+  const l=S.allOff?[]:firsts();if(!l.length)return null;
+  const move=async(i,by)=>{
+    const ids=l.map(m=>m.id),[x]=ids.splice(i,1);ids.splice(i+by,0,x);
+    if(!await place({name:'order',folders:ids},t('fi_ordered')))return;
+    const r=document.querySelector(`[data-first="${x}"]`),b=r&&[...r.querySelectorAll('.mv')];
+    if(b)(b[by<0?0:1].disabled?b[by<0?1:0]:b[by<0?0:1]).focus({preventScroll:true})};
+  const arrow=(i,by,k,d)=>el('button',{class:'plain mv','aria-label':t(k,{m:l[i].name}),title:t(k,{m:l[i].name}),disabled:running||!l[i+by],onclick:()=>move(i,by)},svgIcon(d));
+  return el('section',{class:'cf firsts'},el('h2',{},t('fi_sect')),el('p',{},t('fi_room')),
+    el('ol',{},l.map((m,i)=>el('li',{'data-first':m.id},el('div',{},el('button',{class:'link',onclick:()=>go(m.id)},m.name),
+      el('small',{},t(i?'fi_rest':'fi_safe')+', '+tn('fi_models',m.models))),
+      l.length>1&&[arrow(i,-1,'fi_up','M5 12l5-5 5 5'),arrow(i,1,'fi_down','M5 8l5 5 5-5')]))),
+    l.length>1?[el('p',{},t('fi_auto_p')),el('div',{class:'acts'},el('button',{class:'plain',disabled:running,onclick:()=>place({name:'order'},t('fi_ordered'))},t('fi_auto')))]:null);
+}
 // --- Accueil ---
 function homePage(all){
   const mods=S.mods.filter(m=>!m.tool),on=S.allOff?0:mods.filter(m=>m.enabled&&!m.empty).length,n=clashes().length,p=active();
-  const notes=[all,gameNote(),lostNote()].filter(Boolean),warn=notes.length||n;
+  const lead=S.allOff?[]:firsts(),notes=[all,gameNote(),lostNote(),askNote()].filter(Boolean),warn=notes.length||n;
   const line=(k,v,b)=>el('div',{},el('dt',{},t(k)),el('dd',{},v),b||el('span'));
   const link=(k,f,v)=>el('button',{class:'link',onclick:f},t(k,v));
   const recent=el('div',{class:'recent'});
@@ -432,6 +488,7 @@ function homePage(all){
       line('hm_prof',[el('i',{'data-color':p.color}),p.name],link('hm_change',()=>menu(true))),
       line('hm_mods',t('hm_mods_v',{a:on.toLocaleString(LANG),b:mods.length.toLocaleString(LANG)}),link('mods_folder',()=>api('open',{id:'mods'}))),
       line('hm_clash',n?tn('cf_nav',n):t('hm_none'),n?link(n>1?'cf_check':'cf_see',()=>show('conflicts')):null),
+      lead.length>1?line('fi_line',tn('fi_count',lead.length),link('fi_see',()=>show('conflicts'))):null,
       line('tool',ver?ver.latest.newer?t('upd_version',{v:ver.latest.version}):t('hm_ver',{v:ver.current}):t('upd_version',{v:VER}),ver&&ver.latest.newer?link('hm_upd',()=>show('update')):null)),
     recent];
 }
