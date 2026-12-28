@@ -81,6 +81,7 @@ func main() {
 	static("/dossiers.js", "dossiers.js", "text/javascript; charset=utf-8")
 	static("/icones.js", "icones.js", "text/javascript; charset=utf-8")
 	static("/lenis.js", "lenis.min.js", "text/javascript; charset=utf-8")
+	static("/filament.js", "filament.js", "text/javascript; charset=utf-8")
 	static("/app.js", "app.js", "text/javascript; charset=utf-8")
 	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
 	static("/text.woff2", "red-hat-text-latin-wght-normal.woff2", "font/woff2")

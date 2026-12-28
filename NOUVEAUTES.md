@@ -6,12 +6,14 @@
 
 - If you use Asterhall, your avatar now appears at the top of the window and on the home page, which greets you by your nickname. Click the avatar at the top to open your profile. Without Asterhall, nothing changes.
 - On a wide screen, a long list of settings now fits on two columns, so you scroll less. The explanation card stays in place, between the two columns or on the right: only its link moves.
+- That link has come alive. When you open a mod, a vine grows out of the first setting and the card blooms from it. It then turns into a soft braid that glides from one setting to the next, and sends a golden pulse to the card when you change a value. If Windows is set to show fewer animations, the link stays still.
 - The "No Man's Sky is open" banner now has a "Got it" box. Tick it, and the banner turns into a small glass pill at the top of the window. Click the pill to read the explanation again or bring the banner back.
 
 ### Français
 
 - Si tu utilises Asterhall, ton avatar apparaît maintenant en haut de la fenêtre et sur l'accueil, qui te salue par ton pseudo. Clique sur l'avatar du haut pour ouvrir ton profil. Sans Asterhall, rien ne change.
 - Sur un écran large, une longue liste de réglages tient maintenant sur deux colonnes, pour moins faire défiler la page. La fiche d'explication ne bouge plus, entre les deux colonnes ou à droite : seul son lien se déplace.
+- Ce lien a pris vie. Quand tu ouvres un mod, une liane sort du premier réglage et la fiche en éclot. Elle devient ensuite une tresse souple qui glisse d'un réglage à l'autre, et envoie une impulsion dorée vers la fiche quand tu changes une valeur. Si Windows est réglé pour montrer moins d'animations, le lien reste immobile.
 - Le bandeau « No Man's Sky est ouvert » a maintenant une case « J'ai compris ». Coche-la, et il se change en petite pastille de verre en haut de la fenêtre. Clique sur la pastille pour relire l'explication ou retrouver le bandeau.
 
 ## 1.15.0

@@ -181,7 +181,7 @@ function set(p,v,isBad){
   isBad?bad.add(p.id):bad.delete(p.id);
   if(!isBad&&same(p,v,p.value))edits.delete(p.id);else edits.set(p.id,v);
   document.querySelector(`[data-p="${p.id}"]`)?.classList.toggle('mod-ed',edits.has(p.id));
-  bar();sidebar();lens(p);paintPresets();
+  bar();sidebar();lens(p);paintPresets();filament.pulse();
 }
 function bar(){
   for(const b of bad)if(!edits.has(b))bad.delete(b);
@@ -223,7 +223,7 @@ function row(p,showMod){
   return r;
 }
 const ICON={"info": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M10 9v5M10 6v.2\"/></svg>", "warn": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 2.6 18.4 17H1.6ZM10 8v4M10 14.4v.2\"/></svg>"};
-let lensP=null;
+let lensP=null,born=false; // born : la page d'un mod vient de s'ouvrir, sa fiche va naître
 const pinOf=p=>{const m=S.mods.find(m=>m.params.includes(p));return!!m&&pinned('set',setId(m,p))};
 function lens(p){
   const sh=document.querySelector('.sheet'),L=$('#lens');if(!sh||!L)return;
@@ -243,22 +243,11 @@ function lens(p){
   L.hidden=false;
   if(matchMedia('(max-width:1080px)').matches){L.style.transform='';delete L.dataset.on;if(r.nextSibling!==L)r.after(L);return}
   if(L.parentNode!==sh)sh.append(L);
-  link(true);
+  if(born){born=false;filament.birth()}else filament.kick();
 }
-// La fiche ne bouge pas : seul le lien va d'une ligne à l'autre. Il s'attache au bord de la fiche le plus proche, à la hauteur de la ligne.
-function link(glide){
-  const W=$('#wire'),L=$('#lens'),r=document.querySelector('.sheet .row.cur');if(!W)return;
-  const ok=r&&r.offsetParent&&L&&!L.hidden&&L.parentNode===W.parentNode,m=$('#main').getBoundingClientRect(),b=ok&&r.getBoundingClientRect(),y=ok&&b.top+b.height/2;
-  W.classList.toggle('off',!ok||y<m.top||y>m.bottom);if(!ok)return;
-  const a=W.getBoundingClientRect(),c=L.getBoundingClientRect(),left=b.left<c.left,s=left?1:-1;
-  const x0=(left?b.right:b.left)-a.left,x1=(left?c.left:c.right)-a.left,y0=y-a.top,y1=Math.min(Math.max(y,c.top+24),c.bottom-24)-a.top;
-  if(!W.firstChild)W.append(svg('path',{}),svg('rect',{x:-5,y:-5,width:10,height:10}));
-  W.classList.toggle('glide',!!glide);
-  W.firstChild.style.d=`path("M${x0+6*s} ${y0}L${x0+16*s} ${y0}L${x1-16*s} ${y1}L${x1} ${y1}")`;W.lastChild.style.transform=`translate(${x0}px,${y0}px) rotate(45deg)`;
-}
-$('#main').addEventListener('scroll',()=>link(),{passive:true});
-// Un groupe qui s'ouvre déplace les lignes : le lien les suit.
-const follow=new ResizeObserver(()=>link());
+// Le lien (filament.js) suit la ligne quand la page défile, quand un groupe s'ouvre ou quand la fenêtre change.
+$('#main').addEventListener('scroll',()=>filament.kick(),{passive:true});
+const follow=new ResizeObserver(()=>filament.kick());
 const svg=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
 
 function sheet(ps,modId){
@@ -280,7 +269,7 @@ function sheet(ps,modId){
     const rows=el('div',{class:'rows'},l.map(p=>row(p)));
     body.append(groups.size<=3?el('section',{class:'grp'},el('h3',{},g),rows):fold(g,l,rows,false));
   }
-  return el('div',{class:'sheet'},body,wire(),el('aside',{id:'lens',hidden:true}));
+  return el('div',{class:'sheet'},body,el('aside',{id:'lens',hidden:true}));
 }
 // Deux colonnes quand la fenêtre est large et que la liste, tous groupes ouverts, dépasse l'écran.
 // Compter les lignes au lieu de les mesurer évite que la page change de forme quand on ouvre un groupe.
@@ -289,7 +278,6 @@ function columns(){
   const top=l[0].getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop,n=s=>P.querySelectorAll(s).length;
   P.classList.toggle('duo',M.clientWidth>=1500&&top+n('.row')*66-n('.row.slim')*16+n('.grp')*54>M.clientHeight);
 }
-const wire=()=>{const s=svg('svg',{id:'wire','aria-hidden':'true'});return s};
 
 function modPage(m){
   const can=m.listed&&!m.empty,sw=el('input',{type:'checkbox',role:'switch','aria-label':t('enable_x',{m:m.name}),disabled:!can||running,onchange:async()=>{const on=sw.checked,r=await api('toggle',{id:m.id,enabled:on});if(!r)return;render();
@@ -385,7 +373,7 @@ function giftPage(){
     el('div',{class:'acts'},el('button',{class:'primary',disabled:running,onclick:()=>gift('add')},t('gift_add')),!g.hidden&&el('button',{class:'plain',onclick:()=>gift('hide')},t('gift_no')))];
 }
 // Une seule zone de lecture par page : la seconde liste la partage.
-function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();s.querySelector('#wire').remove();return[s]}
+function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();return[s]}
 const note=(x,b)=>el('div',{class:'note'},el('span',{},x),b);
 async function build(){
   if(edits.size)return toast(t('build_pending'),{err:true});
@@ -555,7 +543,7 @@ function searchPage(){
   return[el('h1',{},t('search_h')),el('p',{class:'lead'},res.length?tn('found',res.length)+(res.length>80?' '+t('found_more'):''):t('found_none')),
     res.length||mods.length?el('p',{class:'keys'},el('kbd',{},'↑'),el('kbd',{},'↓'),' ',t('sr_move'),' ',el('kbd',{},t('sr_enter')),' ',t('sr_open')):null,
     mods.length?el('div',{class:'links'},mods.map(m=>el('button',{class:'link',onclick:()=>{q='';$('#q').value='';go(m.id)}},m.name))):null,
-    res.length?el('div',{class:'sheet'},body,wire(),el('aside',{id:'lens',hidden:true})):null];
+    res.length?el('div',{class:'sheet'},body,el('aside',{id:'lens',hidden:true})):null];
 }
 async function historyPage(){
   const l=await api('backups'),bin=await api('bin');if(!l||!bin||view!=='history'||q)return;
@@ -815,6 +803,7 @@ function render(keep){
   const all=S.allOff&&(view==='mod'||view==='home')?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
   if(q)page(searchPage());else if(view==='home')page(homePage(all));else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update')page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='conflicts')page(conflictsPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
+  {const k=!q&&view==='mod'?cur:'';if(k!==render.k){render.k=k;born=!!k}}
   columns();paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);
   follow.disconnect();document.querySelectorAll('.sheet>.body').forEach(b=>follow.observe(b));
