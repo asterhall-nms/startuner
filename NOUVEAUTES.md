@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.14.0
+
+### English
+
+- A "Refresh mods" button, at the top of the list, reads your mods again after an installation and tells you what is new, changed or removed. The F5 key does the same.
+- Mods made with Startuner in mind but with nothing to set now have their own group in the list. Before, they were hidden among the mods without settings.
+- An empty mod folder, often left behind by Vortex, is now marked "Empty" in the list.
+
+### Français
+
+- Un bouton « Actualiser les mods », en haut de la liste, relit tes mods après une installation et te dit ce qui est nouveau, modifié ou retiré. La touche F5 fait la même chose.
+- Les mods prévus pour Startuner mais sans rien à régler ont maintenant leur propre groupe dans la liste. Avant, ils étaient cachés parmi les mods sans réglage.
+- Un dossier de mod vide, souvent laissé par Vortex, est maintenant marqué « Vide » dans la liste.
+
 ## 1.13.0
 
 ### English

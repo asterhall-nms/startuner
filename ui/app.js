@@ -53,13 +53,16 @@ function toast(msg,o={}){
 
 function sidebar(){
   const has=m=>m.params.some(p=>!p.advanced);
-  const cat=[[t('cat_set'),m=>!m.tool&&has(m)],[t('cat_none'),m=>!m.tool&&!has(m),true],[t('cat_tools'),m=>m.tool]];
+  // Un mod qui parle à l'outil reste visible même sans réglage : replié, il semblait ne pas être reconnu.
+  const known=m=>m.rich&&!m.empty;
+  const cat=[[t('cat_set'),m=>!m.tool&&has(m)],[t('cat_known'),m=>!m.tool&&!has(m)&&known(m)],[t('cat_none'),m=>!m.tool&&!has(m)&&!known(m),true],[t('cat_tools'),m=>m.tool]];
   const top=$('#list').scrollTop,item=m=>{
     const n=m.params.filter(p=>edits.has(p.id)).length;
     return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)}},
-      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):null)};
+      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):m.empty?el('small',{},t('s_empty')):null)};
   const home=el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{},t('hm_nav')));
-  $('#mods').replaceChildren(home,...cat.flatMap(([h,f,folds])=>{
+  const again=el('button',{class:'mod home again',title:t('rf_tip'),onclick:refresh},svgIcon('M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5'),el('span',{},t('rf_btn')));
+  $('#mods').replaceChildren(home,again,...cat.flatMap(([h,f,folds])=>{
     const l=S.mods.filter(f);if(!l.length)return[];
     if(!folds)return[el('h2',{},h),...l.map(item)];
     const box=el('div',{class:'fold'+(folded?' shut':''),id:'nocfg'},el('div',{},l.map(item)));box.inert=folded;
@@ -69,6 +72,18 @@ function sidebar(){
     ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]));
   jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.textContent=tn('cf_nav',n)}
   document.querySelectorAll('.foot [data-view]').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
+}
+// Relit les dossiers et dit ce qui a changé depuis la dernière lecture.
+async function refresh(){
+  if(edits.size)return toast(t('rf_pending'),{err:true});
+  const mark=m=>JSON.stringify([m.files,m.models,m.content,m.enabled,m.rich,m.asks,m.params.map(p=>p.value)]),old=new Map(S.mods.map(m=>[m.folder,m]));
+  if(!await api('state'))return;
+  const now=new Map(S.mods.map(m=>[m.folder,m])),names=l=>l.map(m=>m.name).join(', ');
+  const add=S.mods.filter(m=>!old.has(m.folder)),gone=[...old.values()].filter(m=>!now.has(m.folder)),chg=S.mods.filter(m=>old.has(m.folder)&&mark(m)!==mark(old.get(m.folder)));
+  if(view==='mod'&&!S.mods.some(m=>m.id===cur))first();
+  render(true);$('.again')?.focus({preventScroll:true});
+  const said=[add.length&&t('rf_new',{m:names(add)}),chg.length&&t('rf_chg',{m:names(chg)}),gone.length&&t('rf_gone',{m:names(gone)})].filter(Boolean);
+  toast(tn('rf_done',S.mods.filter(m=>!m.tool).length)+' '+(said.length?said.join(' '):t('rf_same')));
 }
 const svgIcon=d=>{const s=svg('svg',{viewBox:'0 0 20 20','aria-hidden':'true',class:'ic'});s.append(svg('path',{d}));return s};
 // Le repère du mod choisi glisse d'une ligne à l'autre.
@@ -266,7 +281,7 @@ function modPage(m){
     out.push(el('h2',{class:'src'},t('rebuild_h'),el('button',{class:'link',onclick:build,style:'font:400 15px Text'},t('run_amumss'))),el('p',{},t('rebuild_p')));
     if(ex.length){out.push(...stack(lu,m.id))}else out.push(sheet(lu,m.id));
   }else if(ex.length)out.push(sheet(ex,m.id));
-  if(!P.length&&!m.empty)out.push(el('div',{class:'empty'},el('h2',{},t(m.tool?'tool_h':'none_h')),el('p',{},m.tool?t('tool_p'):m.content?t('content_p',{n:m.content.toLocaleString(LANG)}):t('files_p'))));
+  if(!P.length&&!m.empty)out.push(el('div',{class:'empty'},el('h2',{},t(m.tool?'tool_h':'none_h')),el('p',{},m.tool?t('tool_p'):m.rich?t('known_p'):m.content?t('content_p',{n:m.content.toLocaleString(LANG)}):t('files_p'))));
   if(P.length&&m.content)out.push(el('p',{class:'lead beside'},t('content_note',{n:m.content.toLocaleString(LANG)})));
   if(hid){const c=el('input',{type:'checkbox',role:'switch','aria-label':t('show_adv',{n:hid}),onchange:()=>{adv=c.checked;render(true)}});c.checked=adv;out.push(el('div',{class:'adv'},el('span',{class:'sw'},c,el('s')),el('span',{},t('show_adv',{n:hid}))))}
   return out;
@@ -665,11 +680,12 @@ addEventListener('keydown',e=>{
     if(n){e.preventDefault();menu(false);const p=S.profiles[n[1]-1];if(p)useProfile(p.id)}
     if(e.key.toLowerCase()==='p'){e.preventDefault();menu()}
   }
+  if(e.key==='F5'&&S){e.preventDefault();refresh()}
 if(e.ctrlKey&&e.key==='s'){e.preventDefault();if(!$('#bar').inert&&!$('#save').disabled)$('#save').click()}if(e.ctrlKey&&e.key==='f'){e.preventDefault();$('#q').focus()}});
 addEventListener('resize',()=>lensP&&lens(lensP));
 new EventSource('/live?t='+T).onmessage=e=>{const r=e.data==='true';if(S&&r!==running){running=S.running=r;if(!r&&!edits.size)api('state').then(()=>render(true));else render(true)}};
 // Après un build AMUMSS, les fichiers ont changé : relire au retour dans la fenêtre.
-addEventListener('focus',()=>{if(S&&!edits.size&&(view==='mod'||view==='home')&&!q)api('state').then(()=>{if(!edits.size&&!document.activeElement?.closest?.('.row'))render(true)})});
+addEventListener('focus',()=>{if(S&&!edits.size&&(view==='mod'||view==='home'||view==='conflicts')&&!q)api('state').then(()=>{if(!edits.size&&!document.activeElement?.closest?.('.row'))render(true)})});
 // Dans sa propre fenêtre, l'outil remplace le bandeau de Windows par le sien.
 const host=window.chrome?.webview;
 const name=(id,k)=>{const b=$('#'+id);b.setAttribute('aria-label',t(k));b.title=t(k)};
