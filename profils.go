@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -21,6 +22,7 @@ type Profile struct {
 	Color string          `json:"color"`
 	Want  Choice          `json:"want,omitempty"`
 	On    map[string]bool `json:"on,omitempty"`
+	Hide  map[string]bool `json:"hide,omitempty"` // mods retirés de la liste, activés ou non
 }
 
 type Profiles struct {
@@ -134,6 +136,9 @@ func (a *App) newProfile(name string, fresh bool) (bool, error) {
 		return a.switchTo(p.ID)
 	}
 	p.Want = cloneChoice(a.want)
+	if from := a.profile(a.prof.Active); from != nil {
+		p.Hide = maps.Clone(from.Hide)
+	}
 	a.prof.Active = p.ID
 	return false, a.saveProfiles()
 }

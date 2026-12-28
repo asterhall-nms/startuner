@@ -354,6 +354,15 @@
   }
  },
  "format": 1,
+ "house": [
+  "No Mans Bill",
+  "Demi-Consommation",
+  "Chantiers Express",
+  "Corvettes XXL",
+  "Blocs Logiques",
+  "Blocs Logiques (essai)",
+  "Tourelle de base"
+ ],
  "nexus": {
   "ultra base building": 1214,
   "buildframe_rectum": 2197,

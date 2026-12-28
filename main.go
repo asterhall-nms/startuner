@@ -78,6 +78,8 @@ func main() {
 		})
 	}
 	static("/app.css", "app.css", "text/css; charset=utf-8")
+	static("/dossiers.js", "dossiers.js", "text/javascript; charset=utf-8")
+	static("/icones.js", "icones.js", "text/javascript; charset=utf-8")
 	static("/lenis.js", "lenis.min.js", "text/javascript; charset=utf-8")
 	static("/app.js", "app.js", "text/javascript; charset=utf-8")
 	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
@@ -86,6 +88,7 @@ func main() {
 		static("/"+n+".svg", n+".svg", "image/svg+xml")
 	}
 	static("/icon.svg", "icon.svg", "image/svg+xml")
+	static("/asterhall.svg", "asterhall.svg", "image/svg+xml")
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" || r.URL.Query().Get("t") != tok {
 			http.NotFound(w, r)
@@ -126,6 +129,8 @@ func main() {
 		Enabled          bool
 		Folders          []string
 		Name, Color      string
+		Op, Mod, Icon    string
+		Pins             []Pin
 	}
 	network := map[string]bool{"version": true, "update": true, "texts": true} // sans verrou
 	api := func(name string, fn func(q req) (any, error)) {
@@ -206,11 +211,46 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded, "plain": a.cfg.PlainCursor, "version": version})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "plain": a.cfg.PlainCursor, "version": version})
 	})
-	api("fold", func(q req) (any, error) {
-		a.cfg.Folded = q.Enabled
-		return map[string]any{}, a.saveCfg()
+	api("fold", func(q req) (any, error) { return map[string]any{}, a.shut(q.Name, q.Enabled) })
+	api("group", func(q req) (any, error) {
+		switch q.Op {
+		case "set":
+			return ok(a.setGroup(q.ID, Group{Name: q.Name, Icon: q.Icon, Color: q.Color}, q.Mod), nil)
+		case "drop":
+			return ok(a.dropGroup(q.ID), nil)
+		case "order":
+			return ok(a.orderGroups(q.Folders), nil)
+		case "place":
+			return ok(a.place(q.Mod, q.ID), nil)
+		case "toggle":
+			return ok(a.toggleGroup(q.ID, q.Enabled), nil)
+		case "auto":
+			return ok(a.autoSort(q.Enabled), nil)
+		}
+		return nil, errChanged()
+	})
+	api("note", func(q req) (any, error) { return ok(a.note(q.ID, q.Name), nil) })
+	api("pins", func(q req) (any, error) { return ok(a.setPins(q.Pins), nil) })
+	api("bin", func(q req) (any, error) { return binned(a.modsDir()), nil })
+	api("unbin", func(q req) (any, error) {
+		name, err := a.unbin(q.ID)
+		return ok(err, map[string]any{"name": name})
+	})
+	api("hide", func(q req) (any, error) { return ok(a.hide(q.ID, q.Enabled), nil) })
+	api("filter", func(q req) (any, error) {
+		switch q.Name {
+		case "off":
+			a.cfg.HideOff = q.Enabled
+		case "plain":
+			a.cfg.HidePlain = q.Enabled
+		}
+		return ok(a.saveCfg(), nil)
+	})
+	api("remove", func(q req) (any, error) {
+		gone, kept, err := a.remove(q.Folders)
+		return ok(err, map[string]any{"gone": gone, "kept": kept})
 	})
 	api("theme", func(q req) (any, error) {
 		if a.cfg.Theme = ""; q.Name == "light" || q.Name == "dark" {
@@ -323,6 +363,8 @@ func main() {
 			os.MkdirAll(d, 0o755)
 		case "amumss":
 			d = a.cfg.Amumss
+		case "trash":
+			return map[string]any{}, openTrash()
 		default:
 			if a.cur != nil {
 				for _, m := range a.cur.Mods {

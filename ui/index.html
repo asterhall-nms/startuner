@@ -6,12 +6,13 @@
   <div id="brand"><img src="/icon.svg" alt="" draggable="false">Startuner</div>
   <button id="prof" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"><i></i><span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <span class="grow"></span>
+  <button id="upd" class="hb" data-view="update"></button><button id="setb" class="hb" data-view="paths"></button>
   <button id="wmin" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><button id="wmax" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg></button><button id="wclose" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </header>
 <nav id="side" aria-label="Mods">
-  <label class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"></label>
+  <div class="search"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="filter" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"></button></div>
   <div id="list"><div id="mods"></div></div>
-  <div class="foot"><button id="upd" data-view="update" hidden></button><button id="clash" data-view="conflicts" hidden></button><button id="saves"></button><button data-view="history"></button><button data-view="help"></button><button data-view="paths"></button></div>
+  <div class="foot"><button id="clash" data-view="conflicts" hidden></button><button id="saves"></button><button data-view="history" class="sq"></button><button data-view="help" class="sq"></button></div>
 </nav>
 <main id="main" tabindex="-1"><div id="view"></div></main>
 <div id="review" role="region" hidden></div>
@@ -20,5 +21,7 @@
 <div id="say2" class="sr" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/lenis.js"></script>
+<script src="/icones.js"></script>
+<script src="/dossiers.js"></script>
 <script src="/app.js"></script>
 </body></html>

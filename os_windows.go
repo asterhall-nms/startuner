@@ -5,9 +5,12 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -173,6 +176,72 @@ func findAmumss() string {
 }
 
 func openFolder(p string) error { return exec.Command("explorer.exe", p).Start() }
+
+func openTrash() error { return exec.Command("explorer.exe", "shell:RecycleBinFolder").Start() }
+
+// trash envoie un dossier à la Corbeille. S'il ne peut pas y entrer (trop gros, disque sans
+// Corbeille), Windows demande avant d'effacer pour de bon.
+func trash(p string) error {
+	from, err := syscall.UTF16FromString(p)
+	if err != nil {
+		return err
+	}
+	from = append(from, 0) // la liste des chemins finit par deux zéros
+	op := struct {
+		hwnd     uintptr
+		fn       uint32
+		from, to *uint16
+		flags    uint16
+		aborted  int32
+		names    uintptr
+		title    *uint16
+	}{hwnd: window, fn: 3, from: &from[0], flags: 0x40 | 0x10 | 0x4000 | 0x400 | 0x4} // FO_DELETE ; ALLOWUNDO, NOCONFIRMATION, WANTNUKEWARNING, NOERRORUI, SILENT
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ole := syscall.NewLazyDLL("ole32.dll")
+	if r, _, _ := ole.NewProc("CoInitializeEx").Call(0, 2); int32(r) >= 0 {
+		defer ole.NewProc("CoUninitialize").Call()
+	}
+	r, _, _ := syscall.NewLazyDLL("shell32.dll").NewProc("SHFileOperationW").Call(uintptr(unsafe.Pointer(&op)))
+	if r != 0 || op.aborted != 0 {
+		return syscall.Errno(r)
+	}
+	return nil
+}
+
+// binned liste les mods de ce jeu qui sont dans la Corbeille, les plus récents d'abord.
+func binned(mods string) []Binned {
+	r := []Binned{}
+	home, err := os.Stat(mods)
+	if err != nil {
+		return r
+	}
+	// Chaque compte a son dossier ; ceux des autres ne se lisent pas.
+	dirs, _ := os.ReadDir(filepath.VolumeName(mods) + `\$Recycle.Bin`)
+	for _, d := range dirs {
+		in := filepath.Join(filepath.VolumeName(mods)+`\$Recycle.Bin`, d.Name())
+		es, _ := os.ReadDir(in)
+		for _, e := range es {
+			tail, ok := strings.CutPrefix(e.Name(), "$I")
+			if !ok || e.IsDir() {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(in, e.Name()))
+			if err != nil {
+				continue
+			}
+			was, size, when, ok := readCard(b)
+			at := filepath.Join(in, "$R"+tail)
+			if st, err := os.Stat(filepath.Dir(was)); !ok || err != nil || !os.SameFile(st, home) || !isDir(at) {
+				continue
+			}
+			ft := syscall.Filetime{LowDateTime: uint32(when), HighDateTime: uint32(when >> 32)}
+			r = append(r, Binned{tail, filepath.Base(was), time.Unix(0, ft.Nanoseconds()).Format(time.RFC3339), size, at, filepath.Join(in, e.Name())})
+		}
+	}
+	sort.Slice(r, func(i, j int) bool { return r[i].When > r[j].When })
+	return r
+}
 
 // openText ouvre toujours le Bloc-notes : le fichier vient d'un mod, on ne lance rien d'autre.
 func openText(p string) error { return exec.Command("notepad.exe", p).Start() }

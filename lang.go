@@ -91,6 +91,7 @@ type metaFile struct {
 	Mods   map[string]string
 	Params map[string]dictParam
 	Nexus  map[string]int
+	House  []string
 }
 
 // add ajoute les explications d'un fichier plus récent, jamais les textes de l'interface.
@@ -120,9 +121,13 @@ func (a *App) setLang(id string) {
 			meta.Params[k] = v
 		}
 		meta.Mods, a.nexus = merge(meta.Mods, m.Mods), m.Nexus
+		if len(m.House) > 0 {
+			meta.House = m.House
+		}
 	} else {
 		a.nexus = meta.Nexus
 	}
+	a.house = meta.House
 	if o := parseLang(a.online(fallback + ".json")); o != nil {
 		en.add(o)
 	}

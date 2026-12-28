@@ -18,7 +18,15 @@ type App struct {
 	data string
 	cfg  struct {
 		Game, Amumss, Lang string
-		Folded             bool // liste des mods sans réglage repliée
+		Folded             bool // avant la 1.15 : liste des mods sans réglage repliée
+		Shut               map[string]bool
+		Groups             []Group
+		Place              map[string]string // dossier de chaque mod ; vide : sorti par le joueur
+		NoKind             []string          // thèmes dont le joueur ne veut pas de dossier
+		Sort               string
+		Pins               []Pin
+		Notes              map[string]string
+		HideOff, HidePlain bool // filtres de la liste
 		PlainCursor        bool // pointeur de Windows
 		GameStamp          string
 		Theme              string // "", light ou dark
@@ -30,6 +38,7 @@ type App struct {
 	prof      Profiles
 	diag      Diag
 	nexus     map[string]int
+	house     []string // dossiers de nos mods
 	docs      map[string]ModDoc
 	origin    map[string]decompiled
 	clash     clashCache
@@ -64,6 +73,9 @@ type Backup struct {
 func (a *App) load() {
 	if b, err := os.ReadFile(filepath.Join(a.data, "config.json")); err == nil {
 		json.Unmarshal(b, &a.cfg)
+	}
+	if a.cfg.Shut == nil {
+		a.cfg.Shut = map[string]bool{"none": a.cfg.Folded, "tools": true}
 	}
 	if b, err := os.ReadFile(filepath.Join(a.data, "origine.json")); err == nil {
 		json.Unmarshal(b, &a.st.Orig)

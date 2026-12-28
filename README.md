@@ -20,6 +20,8 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Finds the troublemaker.** If the game crashes, the Help page narrows down which mod is behind it.
 - **Has presets and sliders** for mods that support them. A small one comes free: **No Man's Bill** sets how much power each part of your base uses.
 - **Turns mods on and off** with a switch, without deleting anything.
+- **It cleans up** when you ask: mods you no longer want go to the Windows Recycle Bin, and it can put them back from there. You can also just hide them from the list.
+- **It sorts your mods** into folders of your own, and can suggest some. The home page keeps the mods and settings you pin to it close at hand.
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
 - **Sorts out conflicts.** It compares your mods value by value, shows which one wins, and lets you give priority to another in one click.
@@ -99,4 +101,4 @@ The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with e
 
 ---
 
-Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License. Smooth scrolling: Lenis; window: go-webview2; both MIT License.
+Unofficial project, not affiliated with Hello Games. Fonts: Red Hat Display and Red Hat Text, SIL Open Font License. Smooth scrolling: Lenis; window: go-webview2; icons: Tabler Icons; all MIT License.

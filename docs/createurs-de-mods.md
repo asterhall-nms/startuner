@@ -4,7 +4,7 @@
 
 L'outil lit déjà la plupart des mods tels quels. Si tu veux que le tien ait une page à lui, avec tes explications, des curseurs et des préréglages, écris quelques **mots-clés**. Le jeu les saute : ton mod marche pareil sans l'outil.
 
-Rien n'est obligatoire. Prends les mots-clés que tu veux, dans l'ordre que tu veux.
+Rien n'est obligatoire. Prends les mots-clés que tu veux, dans l'ordre que tu veux. Un seul suffit pour que ton mod soit rangé en haut de la liste, dans « Conçus pour Startuner ».
 
 ## Où les écrire
 
