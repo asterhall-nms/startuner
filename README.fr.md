@@ -23,6 +23,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
 - **Il démêle les conflits.** Il compare tes mods valeur par valeur, montre lequel l'emporte, et te laisse donner la priorité à un autre en un clic.
+- **Il charge un mod en premier** quand c'est utile, par exemple si ses pièces de construction ne s'accrochent pas. Les autres mods gardent leur ordre, et tu peux revenir en arrière.
 - **Il te prévient** quand le jeu a désactivé tous tes mods.
 - **Il recrée les mods en script à ta place.** Certains mods sont fournis en script pour AMUMSS. L'outil le lance en arrière-plan, montre l'avancement, puis te laisse choisir ce qu'il installe.
 - **Il parle ta langue** : français, anglais, espagnol, portugais et allemand.
@@ -41,7 +42,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 **Windows affiche un avertissement la première fois.** L'outil n'est pas signé, car un certificat de signature se paie chaque année. Si tu l'as téléchargé depuis cette page, choisis *Informations complémentaires*, puis *Exécuter quand même*. Si tu préfères vérifier d'abord, tout le code est ici, et c'est GitHub qui en tire directement le fichier que tu télécharges.
 
-- **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods activés dans le jeu.
+- **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods du jeu : lesquels sont activés, et dans quel ordre.
 - **Il n'enregistre rien pendant que le jeu tourne**, pour ne pas le perturber.
 - **Il vérifie chaque valeur** et refuse celles qui n'ont pas de sens.
 - **Rien sur toi n'est envoyé.** Il ne va sur Internet que pour chercher sur GitHub ses mises à jour et les nouvelles explications.

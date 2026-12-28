@@ -1,5 +1,23 @@
 # Nouveautés
 
+## 1.13.0
+
+### English
+
+- Load a mod first: a new link on each mod's page places it before all the others, which keep their order. It mostly helps mods that add building parts, when these don't snap together or have no sockets. The tool explains the effect first, makes a backup, and can put the mod back where it was.
+- Some mods can now ask to be loaded first. The tool takes care of it when you turn them on, or offers to do it if they are already on. You can decline.
+- If several mods want first place, the tool orders them, then you can change the order by hand on the Conflicts page. Only the first one is truly safe: the next ones work as long as the game has room left.
+- "Give priority" now also moves the mod in the game's list, instead of only changing its number.
+- Mod authors: one keyword is enough, `@first`. The guide explains when to use it.
+
+### Français
+
+- Charge un mod en premier : un nouveau lien sur la page de chaque mod le place avant tous les autres, qui gardent leur ordre. C'est surtout utile aux mods qui ajoutent des pièces de construction, quand elles ne s'accrochent pas ou n'ont pas de prises. L'outil explique l'effet avant, fait une copie, et peut remettre le mod à sa place.
+- Certains mods peuvent maintenant demander à être chargés en premier. L'outil s'en occupe quand tu les actives, ou te le propose s'ils le sont déjà. Tu peux refuser.
+- Si plusieurs mods veulent la première place, l'outil les range, puis tu peux changer l'ordre à la main sur la page Conflits. Seul le premier est vraiment sûr : les suivants marchent tant que le jeu a encore de la place.
+- « Donner la priorité » déplace maintenant aussi le mod dans la liste du jeu, au lieu de changer seulement son numéro.
+- Pour les auteurs de mods : un seul mot-clé suffit, `@first`. Le guide explique quand s'en servir.
+
 ## 1.12.0
 
 ### English

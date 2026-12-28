@@ -100,6 +100,7 @@ Ship the `.lua` file in your mod's folder, with the same name as in `ModScript`.
 | `@author` | Your name. |
 | `@about` | One or two sentences about the mod. |
 | `@nexus` | The number in your Nexus Mods address, for the button. |
+| `@first` | Asks for the mod to be loaded before the others, see below. |
 | `@step 5` | Default step for all settings. Each one can have its own, see below. |
 
 **About a setting**, after `@setting Name` or beside the value
@@ -177,6 +178,26 @@ Beside a value, `@section Speed` only sorts that value. An empty `@section` ends
 @info.fr Plus haut, tu montes plus vite.
 @info.de Höher heißt schneller steigen.
 ```
+
+## Loading first
+
+Some mods only work well if the game reads them before the others. That's the case when their building parts stop snapping, or lose their sockets, as soon as other large building mods are installed. If so, write `@first` alone on its line, with an empty line before it:
+
+```
+@mod My blocks
+@about Small parts for your base.
+
+@first
+```
+
+When a player turns your mod on in the tool, it moves the mod to first place in the game's list, makes a backup beforehand and says what it did. If your mod is already on, the tool offers to place it, in one click. The other mods keep their order, and the player can always decline or go back. You don't have to provide any script.
+
+Before you use it:
+
+- **In a conflict, the mod loaded first loses.** If another mod changes the same value as yours, the other one counts.
+- **Only one place is truly safe.** The game has a limited number of slots for objects that snap together, and that number isn't known. If several mods ask to be first, the tool puts those with the fewest 3D models (`.SCENE.MBIN` files) in front, then the player can change the order. Only ask for first place if your mod needs it.
+- The game must have seen your mod once. Right after installing it, the player starts the game, closes it, then opens the tool.
+- It takes version 1.13.0 of the tool, or a later one. Older ones don't place the mod; the empty line keeps them from showing `@first` at the end of your description.
 
 ## The compatibility score
 

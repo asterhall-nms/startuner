@@ -11,7 +11,7 @@ import (
 func order(t *testing.T, a *App, names ...string) {
 	s := "\xef\xbb\xbf<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<Data template=\"GcModSettings\">\r\n\t<Property name=\"DisableAllMods\" value=\"false\" />\r\n\t<Property name=\"Data\">\r\n"
 	for i, n := range names {
-		s += strings.ReplaceAll("\t\t<Property name=\"Data\" value=\"GcModSettingsInfo\" _index=\"0\">\r\n\t\t\t<Property name=\"Name\" value=\""+strings.ToUpper(n)+"\" />\r\n\t\t\t<Property name=\"ModPriority\" value=\"#\" />\r\n\t\t\t<Property name=\"Enabled\" value=\"true\" />\r\n\t\t\t<Property name=\"EnabledVR\" value=\"true\" />\r\n\t\t</Property>\r\n", "#", string(rune('0'+i)))
+		s += strings.ReplaceAll("\t\t<Property name=\"Data\" value=\"GcModSettingsInfo\" _index=\"#\">\r\n\t\t\t<Property name=\"Name\" value=\""+strings.ToUpper(n)+"\" />\r\n\t\t\t<Property name=\"ModPriority\" value=\"#\" />\r\n\t\t\t<Property name=\"Enabled\" value=\"true\" />\r\n\t\t\t<Property name=\"EnabledVR\" value=\"true\" />\r\n\t\t</Property>\r\n", "#", string(rune('0'+i)))
 	}
 	if err := os.WriteFile(a.settingsFile(), []byte(s+"\t</Property>\r\n</Data>"), 0o644); err != nil {
 		t.Fatal(err)
@@ -75,7 +75,7 @@ func TestClashes(t *testing.T) {
 		t.Fatal(o)
 	}
 	// Désactiver l'un des deux met fin au conflit.
-	if err := a.toggle(id("A"), false); err != nil {
+	if _, err := a.toggle(id("A"), false); err != nil {
 		t.Fatal(err)
 	}
 	if n := len(a.rescan().Clashes); n != 1 {

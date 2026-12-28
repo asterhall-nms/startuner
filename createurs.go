@@ -79,6 +79,7 @@ type Manifest struct {
 	Groups            map[string]Text
 	Settings          map[string]Setting
 	Presets           []*Preset
+	First             bool    // le mod demande à être chargé en premier
 	Step              float64 // pas par défaut de tous les réglages
 
 	at       map[*Param]Setting // ce qui est écrit à côté d'une valeur
@@ -132,6 +133,7 @@ func (f *Manifest) under(c *Manifest) {
 	if f.Nexus == 0 {
 		f.Nexus = c.Nexus
 	}
+	f.First = f.First || c.First
 	if f.Step <= 0 {
 		f.Step = c.Step
 	}
@@ -259,7 +261,7 @@ func (a *App) enrich(m *Mod, f *Manifest) {
 	if m.Nexus == 0 && f.Nexus > 0 && f.Nexus < 1e6 {
 		m.Nexus = f.Nexus
 	}
-	m.Rich = true
+	m.Rich, m.Asks = true, f.First
 	used := map[string]bool{}
 	for _, p := range m.Params {
 		// Un nombre entier reste entier : le pas par défaut ne dit rien de lui en particulier.
