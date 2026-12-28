@@ -337,7 +337,7 @@ kbd{font:500 12px Text;opacity:.75;white-space:nowrap}
 #list .mod{padding-block:6px}#list .part{margin-top:8px;border-radius:10px}
 #list h2.folds,#list h2.folds:first-of-type{display:flex;align-items:center;margin:0}
 .folds .fo{min-height:32px;gap:9px}.folds .fo>span:not(.tile){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folds .fo small{margin-left:auto}.folds .fo::after{flex:none;margin-left:2px}
-.grp2 .fo{color:var(--sideink)}.grp2 .folds{position:relative}.grp2 .folds .more{position:absolute;right:28px;width:30px;height:28px;opacity:0}.grp2 .folds:hover .more,.grp2 .more:focus-visible,.grp2 .more[aria-expanded=true]{opacity:1;background:var(--side2)}.grp2 .folds:is(:hover,:has(.more:focus-visible,.more[aria-expanded=true])) small{visibility:hidden}
+.grp2 .fo{color:var(--sideink)}.grp2 .folds{position:relative}.grp2 .folds .more{position:absolute;right:36px;width:30px;height:28px;opacity:0}.grp2 .folds:hover .more,.grp2 .more:focus-visible,.grp2 .more[aria-expanded=true]{opacity:1;background:var(--side2)}.grp2 .folds:is(:hover,:has(.more:focus-visible,.more[aria-expanded=true])) small{visibility:hidden}
 .void{margin:2px 10px 8px 36px;font-size:13.5px;color:var(--sidesoft)}
 .dragging .part{outline:1px dashed color-mix(in srgb,var(--sidesoft) 45%,transparent);outline-offset:-1px}.dragging .part.over{outline:2px solid var(--gold);background:var(--side2)}
 #list .house{margin-top:10px;padding-bottom:4px}#list .house h2{margin:0}.house .fo{font:700 15px Display;color:#fff}.house .fo small{color:#e3ebf2}
