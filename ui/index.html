@@ -6,7 +6,8 @@
   <div id="brand"><img src="/icon.svg" alt="" draggable="false">Startuner</div>
   <button id="prof" aria-haspopup="menu" aria-expanded="false" aria-controls="menu"><i></i><span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
   <span class="grow"></span>
-  <button id="upd" class="hb" data-view="update"></button><button id="setb" class="hb" data-view="paths"></button>
+  <button id="gameb" class="glass" aria-haspopup="dialog" aria-expanded="false" aria-controls="gamep" hidden></button>
+  <button id="upd" class="hb" data-view="update"></button><button id="setb" class="hb" data-view="paths"></button><button id="me" hidden></button>
   <button id="wmin" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button><button id="wmax" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h8v8H2z"/></svg></button><button id="wclose" class="win" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
 </header>
 <nav id="side" aria-label="Mods">
@@ -14,14 +15,18 @@
   <div id="list"><div id="mods"></div></div>
   <div class="foot"><button id="clash" data-view="conflicts" hidden></button><button id="saves"></button><button data-view="history" class="sq"></button><button data-view="help" class="sq"></button></div>
 </nav>
-<main id="main" tabindex="-1"><div id="view"></div></main>
+<main id="main" tabindex="-1"><div><div id="strip" hidden></div><div id="view"></div></div></main>
+<canvas id="fil" aria-hidden="true"></canvas>
 <div id="review" role="region" hidden></div>
 <div id="bar" inert><button id="count" aria-expanded="false" aria-controls="review"><span></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button><button id="undo" class="plain"></button><button id="save" class="primary"></button></div>
 <div id="menu" role="menu" hidden></div>
+<div id="gamep" role="dialog" hidden></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="glassf" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"></filter></svg>
 <div id="say2" class="sr" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="/lenis.js"></script>
 <script src="/icones.js"></script>
 <script src="/dossiers.js"></script>
+<script src="/filament.js"></script>
 <script src="/app.js"></script>
 </body></html>

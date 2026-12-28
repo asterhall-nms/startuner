@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.15.0"
+const version = "1.16.0"
 const repo = "clement669/nms-mod-config-menu"
 const maxExe = 60 << 20
 

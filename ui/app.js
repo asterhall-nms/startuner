@@ -47,7 +47,7 @@ function jump(id,y){const l=glide[id];if(!l){$(id).scrollTop=y;return}l.resize()
 
 function toast(msg,o={}){
   const d=el('div',{class:o.err?'err':null},el('span',{},msg),o.act&&el('button',{onclick:()=>{d.remove();o.act[1]()}},o.act[0]));
-  $('#toast').style.left=$('#prof').getBoundingClientRect().right+12+'px';$('#toast').style.right=innerWidth-$('#upd').getBoundingClientRect().left+12+'px';$('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),calm?0:180)},o.act||o.err?12000:4500);
+  $('#toast').style.left=$('#prof').getBoundingClientRect().right+12+'px';$('#toast').style.right=innerWidth-$(gameAs==='pill'?'#gameb':'#upd').getBoundingClientRect().left+12+'px';$('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),calm?0:180)},o.act||o.err?12000:4500);
 }
 
 const has=m=>m.params.some(p=>!p.advanced);
@@ -181,7 +181,7 @@ function set(p,v,isBad){
   isBad?bad.add(p.id):bad.delete(p.id);
   if(!isBad&&same(p,v,p.value))edits.delete(p.id);else edits.set(p.id,v);
   document.querySelector(`[data-p="${p.id}"]`)?.classList.toggle('mod-ed',edits.has(p.id));
-  bar();sidebar();lens(p);paintPresets();
+  bar();sidebar();lens(p);paintPresets();filament.pulse();
 }
 function bar(){
   for(const b of bad)if(!edits.has(b))bad.delete(b);
@@ -223,7 +223,7 @@ function row(p,showMod){
   return r;
 }
 const ICON={"info": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M10 9v5M10 6v.2\"/></svg>", "warn": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 2.6 18.4 17H1.6ZM10 8v4M10 14.4v.2\"/></svg>"};
-let lensP=null;
+let lensP=null,born=false; // born : la page d'un mod vient de s'ouvrir, sa fiche va naître
 const pinOf=p=>{const m=S.mods.find(m=>m.params.includes(p));return!!m&&pinned('set',setId(m,p))};
 function lens(p){
   const sh=document.querySelector('.sheet'),L=$('#lens');if(!sh||!L)return;
@@ -243,13 +243,11 @@ function lens(p){
   L.hidden=false;
   if(matchMedia('(max-width:1080px)').matches){L.style.transform='';delete L.dataset.on;if(r.nextSibling!==L)r.after(L);return}
   if(L.parentNode!==sh)sh.append(L);
-  const a=sh.getBoundingClientRect(),b=r.getBoundingClientRect(),m=$('#main').getBoundingClientRect();
-  const y=b.top-a.top+b.height/2,h=L.offsetHeight,floor=m.bottom-a.top-h-($('#bar').inert?16:86);
-  let top=Math.max(0,y-26);if(top>floor)top=Math.max(0,floor);{const f=!L.dataset.on;if(f)L.style.transition='none';L.style.transform=`translateY(${top}px)`;if(f){L.offsetHeight;L.style.transition='';L.dataset.on=1}}
-  const x0=b.right-a.left,x1=a.width-300,ty=top+20;
-  const W=$('#wire');if(!W.firstChild)W.append(svg('path',{}),svg('rect',{x:-5,y:-5,width:10,height:10}));
-  W.firstChild.style.d=`path("M${x0+6} ${y}L${x0+20} ${y}L${x0+36} ${ty}L${x1} ${ty}")`;W.lastChild.style.transform=`translate(${x0}px,${y}px) rotate(45deg)`;
+  if(born){born=false;filament.birth()}else filament.kick();
 }
+// Le lien (filament.js) suit la ligne quand la page défile, quand un groupe s'ouvre ou quand la fenêtre change.
+$('#main').addEventListener('scroll',()=>filament.kick(),{passive:true});
+const follow=new ResizeObserver(()=>filament.kick());
 const svg=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
 
 function sheet(ps,modId){
@@ -271,9 +269,15 @@ function sheet(ps,modId){
     const rows=el('div',{class:'rows'},l.map(p=>row(p)));
     body.append(groups.size<=3?el('section',{class:'grp'},el('h3',{},g),rows):fold(g,l,rows,false));
   }
-  return el('div',{class:'sheet'},body,wire(),el('aside',{id:'lens',hidden:true}));
+  return el('div',{class:'sheet'},body,el('aside',{id:'lens',hidden:true}));
 }
-const wire=()=>{const s=svg('svg',{id:'wire','aria-hidden':'true'});return s};
+// Deux colonnes quand la fenêtre est large et que la liste, tous groupes ouverts, dépasse l'écran.
+// Compter les lignes au lieu de les mesurer évite que la page change de forme quand on ouvre un groupe.
+function columns(){
+  const P=$('#view .page'),M=$('#main'),l=P?[...P.querySelectorAll(':scope>.sheet')]:[];if(!l.length)return;
+  const top=l[0].getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop,n=s=>P.querySelectorAll(s).length;
+  P.classList.toggle('duo',M.clientWidth>=1500&&top+n('.row')*66-n('.row.slim')*16+n('.grp')*54>M.clientHeight);
+}
 
 function modPage(m){
   const can=m.listed&&!m.empty,sw=el('input',{type:'checkbox',role:'switch','aria-label':t('enable_x',{m:m.name}),disabled:!can||running,onchange:async()=>{const on=sw.checked,r=await api('toggle',{id:m.id,enabled:on});if(!r)return;render();
@@ -369,7 +373,7 @@ function giftPage(){
     el('div',{class:'acts'},el('button',{class:'primary',disabled:running,onclick:()=>gift('add')},t('gift_add')),!g.hidden&&el('button',{class:'plain',onclick:()=>gift('hide')},t('gift_no')))];
 }
 // Une seule zone de lecture par page : la seconde liste la partage.
-function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();s.querySelector('#wire').remove();return[s]}
+function stack(ps,id){const s=sheet(ps,id+'l');s.querySelector('#lens').remove();return[s]}
 const note=(x,b)=>el('div',{class:'note'},el('span',{},x),b);
 async function build(){
   if(edits.size)return toast(t('build_pending'),{err:true});
@@ -516,7 +520,7 @@ function homePage(all){
   if(mods.length)fetch('/api/backups',{method:'POST',headers:{'X-Token':T},body:'{}'}).then(f=>f.ok?f.json():[]).then(l=>{
     if(!l.length)return;
     recent.append(el('h2',{class:'t'},t('hm_recent')),el('ul',{},l.slice(0,3).map(b=>el('li',{},el('div',{},el('b',{},b.title),(b.lines||[]).length?el('span',{},b.lines[0]+(b.lines.length>1?` (+${(b.lines.length-1).toLocaleString(LANG)})`:'')):null),el('time',{},new Date(b.when).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))))),link('hm_all',()=>show('history')))}).catch(()=>{});
-  return[notes,tidy,el('div',{class:'hero'},el('div',{},el('h1',{},t(running?'hm_run':warn?'hm_warn':'hm_ok')),el('p',{class:'lead'},t(running?'hm_run_p':mods.length?'hm_ok_p':'nomods_p'))),
+  return[notes,tidy,el('div',{class:'hero'},face(),el('div',{},el('h1',{},hello(running?'hm_run':warn?'hm_warn':'hm_ok')),el('p',{class:'lead'},t(running?'hm_run_p':mods.length?'hm_ok_p':'nomods_p'))),
       S.steam&&!running?el('button',{class:'primary big',onclick:()=>edits.size?toast(t('hm_unsaved'),{err:true}):api('play').then(r=>r&&toast(t('hm_start')))},t('play')):null),
     pinCards(),el('dl',{class:'status'},
       line('hm_prof',[el('i',{'data-color':p.color}),p.name],link('hm_change',()=>menu(true))),
@@ -539,7 +543,7 @@ function searchPage(){
   return[el('h1',{},t('search_h')),el('p',{class:'lead'},res.length?tn('found',res.length)+(res.length>80?' '+t('found_more'):''):t('found_none')),
     res.length||mods.length?el('p',{class:'keys'},el('kbd',{},'↑'),el('kbd',{},'↓'),' ',t('sr_move'),' ',el('kbd',{},t('sr_enter')),' ',t('sr_open')):null,
     mods.length?el('div',{class:'links'},mods.map(m=>el('button',{class:'link',onclick:()=>{q='';$('#q').value='';go(m.id)}},m.name))):null,
-    res.length?el('div',{class:'sheet'},body,wire(),el('aside',{id:'lens',hidden:true})):null];
+    res.length?el('div',{class:'sheet'},body,el('aside',{id:'lens',hidden:true})):null];
 }
 async function historyPage(){
   const l=await api('backups'),bin=await api('bin');if(!l||!bin||view!=='history'||q)return;
@@ -557,6 +561,100 @@ async function checkUpdate(loud){
   ver=r;paintUpd();if((view==='home'||view==='update')&&!q)render(true);
   if(loud&&!r.latest.newer)toast(t('upd_latest'))
 }
+// --- Le jeu est ouvert ---
+// Un bandeau le dit en haut de la page. Une fois « J'ai compris » coché, il se change en pastille de verre dans l'en-tête ;
+// la pastille garde l'explication et la case, qu'il suffit de décocher pour revoir le bandeau.
+let gotIt=false,gameAs='',morphing=null;
+const gotBox=id=>{const c=el('input',{type:'checkbox',id,onchange:()=>understood(c.checked)});c.checked=gotIt;return el('label',{class:'got'},c,el('span',{},t('got_it')))};
+function paintGame(){
+  const want=!running?'':gotIt?'pill':'strip',was=gameAs,P=$('#gameb'),A=$('#strip');
+  if(want!==was)morphing?.();
+  const text=()=>{A.replaceChildren(el('span',{role:'status'},t('running')),gotBox('gotA'));P.replaceChildren(icon('player-play'),el('span',{},t('game_on')));P.title=t('running');$('#gamep').replaceChildren(el('p',{},t('running')),gotBox('gotB'))};
+  if(want===was&&paintGame.l===LANG)return;
+  gameAs=want;paintGame.l=LANG;gamePop(false);text();if(want===was)return;A.hidden=want!=='strip';P.hidden=want!=='pill';
+  if(was&&want){if(!calm&&!document.hidden)morph(want==='pill')}
+  else if(want&&!calm){
+    if(want==='pill')P.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.06)',offset:.7},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+    else A.animate([{height:0,opacity:0,paddingBlock:0},{height:A.offsetHeight+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+}
+async function understood(v){
+  if(v===gotIt)return;
+  if(!calm)await new Promise(r=>setTimeout(r,240)); // le temps de voir la case se cocher
+  gotIt=v;api('understood',{enabled:v});paintGame();if(morphing)morph.focus=true;else gameFocus();
+}
+const gameFocus=()=>$(gameAs==='pill'?'#gameb':'#gotA')?.focus({preventScroll:true,focusVisible:false});
+function gamePop(o){
+  const G=$('#gamep'),P=$('#gameb');G.hidden=!o;P.setAttribute('aria-expanded',o);if(!o)return;
+  const b=P.getBoundingClientRect();G.style.top=b.bottom+8+'px';G.style.left=Math.max(12,Math.min(innerWidth-G.offsetWidth-12,b.left+b.width/2-G.offsetWidth/2))+'px';$('#gotB').focus({preventScroll:true,focusVisible:false});
+}
+$('#gameb').onclick=()=>gamePop($('#gamep').hidden);
+addEventListener('pointerdown',e=>{if(!$('#gamep').hidden&&!e.target.closest('#gamep,#gameb'))gamePop(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gamep').hidden){e.stopImmediatePropagation();gamePop(false);$('#gameb').focus()}},true);
+
+// La mue : le bandeau mat se décolle, se contracte en goutte, devient du verre, puis monte se poser dans l'en-tête. Le retour joue la même scène à l'envers.
+function morph(toPill){
+  const A=$('#strip'),P=$('#gameb');A.hidden=P.hidden=false;
+  const m=$('#main').getBoundingClientRect(),a=A.getBoundingClientRect(),b=P.getBoundingClientRect(),y=Math.max(m.top,a.top),h=a.height;
+  const drop=el('div',{class:'drop','aria-hidden':'true'},el('i',{class:'matte'}),el('i',{class:'sheen'}),el('i',{class:'rim'}),el('b',{class:'was'},t('running')),el('span',{class:'now'},icon('player-play'),el('span',{},t('game_on'))));
+  drop.style.setProperty('--lens',lensOf(b.width,b.height));document.body.append(drop);
+  A.classList.add('ghost');P.classList.add('ghost');
+  const time={duration:toPill?980:760,direction:toPill?'normal':'reverse',fill:'both'},px=v=>v+'px',all=[],play=(e,k,o)=>all.push((typeof e==='string'?drop.querySelector(e):e).animate(k,{...time,...o}));
+  const soft='cubic-bezier(.3,.1,.2,1)',pull='cubic-bezier(.6,0,.2,1)',up=b.top-y-14;
+  // La taille finit de changer à 56 % : ensuite le verre ne fait que glisser et se déformer, sa lentille reste juste.
+  play(drop,[
+    {left:px(a.left),top:px(y),width:px(a.width),height:px(h),borderRadius:'14px 0 0 0',easing:soft},
+    {offset:.16,left:px(a.left+10),top:px(y+5),width:px(a.width-20),height:px(h-4),borderRadius:'14px 14px 14px 14px',easing:pull},
+    {offset:.56,left:px(b.left),top:px(y+14),width:px(b.width),height:px(b.height),borderRadius:'16px 16px 16px 16px'},
+    {left:px(b.left),top:px(y+14),width:px(b.width),height:px(b.height),borderRadius:'16px 16px 16px 16px'}]);
+  play(drop,[
+    {transform:'none'},{offset:.36,transform:'none',easing:'ease-in'},
+    {offset:.56,transform:'translateY(0) scale(1.16,.82)',easing:'ease-out'},
+    {offset:.68,transform:'translateY(7px) scale(.94,1.1)',easing:'cubic-bezier(.5,0,.2,1)'},
+    {offset:.88,transform:`translateY(${up-2}px) scale(.97,1.07)`,easing:'ease-out'},
+    {offset:.95,transform:`translateY(${up}px) scale(1.03,.97)`,easing:'ease-in-out'},{transform:`translateY(${up}px)`}]);
+  play(drop,[{boxShadow:'0 0 0 #0000'},{offset:.18,boxShadow:'0 10px 26px #0004'},{offset:.66,boxShadow:'0 14px 30px #0006'},{boxShadow:'0 3px 10px #0004'}]);
+  play('.matte',[{opacity:1},{offset:.2,opacity:1,easing:'ease-in-out'},{offset:.58,opacity:0},{opacity:0}]);
+  play('.rim',[{opacity:0},{offset:.2,opacity:0},{offset:.55,opacity:1},{opacity:1}]);
+  play('.sheen',[{opacity:0,transform:'translateX(-60%)'},{offset:.12,opacity:.9,transform:'translateX(-60%)',easing:'ease-in-out'},{offset:.6,opacity:.9,transform:'translateX(60%)'},{offset:.7,opacity:0,transform:'translateX(60%)'},{opacity:0,transform:'translateX(60%)'}]);
+  play('.was',[{opacity:1},{offset:.2,opacity:0},{opacity:0}]);
+  play('.now',[{opacity:0},{offset:.6,opacity:0},{offset:.84,opacity:1},{opacity:1}]);
+  // La page se referme derrière lui.
+  play(A,[{height:px(h),paddingBlock:getComputedStyle(A).paddingTop},{offset:.14,height:px(h),paddingBlock:getComputedStyle(A).paddingTop,easing:'cubic-bezier(.4,0,.2,1)'},{offset:.62,height:0,paddingBlock:0},{height:0,paddingBlock:0}]);
+  const end=morphing=()=>{if(morphing!==end)return;morphing=null;all.forEach(x=>x.cancel());drop.remove();A.classList.remove('ghost');P.classList.remove('ghost');A.hidden=gameAs!=='strip';P.hidden=gameAs!=='pill';if(morph.focus){morph.focus=false;if(document.activeElement===document.body)gameFocus()}};
+  all[0].finished.then(end,()=>{});
+}
+// La lentille de la goutte : chaque point du bord bombé dévie l'image selon la loi de Snell (indice 1,5). Le rouge, le vert et le bleu
+// ne dévient pas tout à fait pareil, d'où un fin liseré coloré. Une image dit au filtre de combien décaler chaque point ; 128 ne décale rien.
+function lensOf(w,h){
+  w=Math.round(w);h=Math.round(h);const c=el('canvas',{width:w,height:h}),g=c.getContext('2d'),d=g.createImageData(w,h),r=h/2,edge=h/2.2;
+  const bend=s=>{if(s>=1)return 0;s=Math.max(s,.03);const u=1-s,z=(1-u**4)**.25,slope=u**3/z**3,i=Math.atan(slope);return Math.tan(i-Math.asin(Math.sin(i)/1.5))*(.35+z)},top=bend(.03);
+  for(let j=0,o=0;j<h;j++)for(let i=0;i<w;i++,o+=4){
+    const x=i+.5,y=j+.5,dx=x-Math.min(Math.max(x,r),w-r),dy=y-r,l=Math.hypot(dx,dy)||1,k=127*bend(Math.max(0,r-l)/edge)/top;
+    d.data[o]=128-k*dx/l;d.data[o+1]=128-k*dy/l;d.data[o+2]=128;d.data[o+3]=255}
+  g.putImageData(d,0,0);
+  const F=$('#glassf'),put=(n,a)=>{const e=svg(n,a);F.append(e);return e};F.replaceChildren();
+  put('feImage',{href:c.toDataURL(),x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'map'});
+  [.93,1,1.07].forEach((k,n)=>{put('feDisplacementMap',{in:'SourceGraphic',in2:'map',scale:edge*3*k,xChannelSelector:'R',yChannelSelector:'G'});put('feColorMatrix',{values:[0,1,2].map(m=>[0,1,2].map(q=>+(q===m&&m===n)).join(' ')+' 0 0').join(' ')+' 0 0 0 1 0',result:'c'+n})});
+  put('feBlend',{in:'c0',in2:'c1',mode:'screen',result:'c01'});put('feBlend',{in:'c01',in2:'c2',mode:'screen'});
+  return'url(#glassf)';
+}
+// --- Profil Asterhall ---
+// Le pseudo et l'avatar viennent d'Asterhall. Sans lui, me reste vide et rien ne change dans l'outil.
+let me=null;
+async function readMe(){
+  let n=null;try{const r=await fetch('/api/player',{method:'POST',headers:{'X-Token':T},body:'{}'});if(!r.ok)return;n=(await r.json()).player}catch{return}
+  if(JSON.stringify(n)===JSON.stringify(me))return;
+  me=n;if(!U.me_h)return; // les textes ne sont pas encore là : setLang dessinera l'en-tête
+  paintMe();if(S&&view==='home'&&!q&&!document.activeElement?.closest?.('#view'))render(true);
+}
+const face=()=>me?.version?el('img',{class:'face',src:'/avatar?t='+T+'&v='+me.version,alt:'',draggable:'false'}):null;
+function paintMe(){
+  const b=$('#me'),f=face(),s=[me?.name,t('me_h')].filter(Boolean).join(', ');b.hidden=!f;b.replaceChildren(...(f?[f]:[]));b.title=s+'. '+t('me_tip');b.setAttribute('aria-label',s);
+}
+$('#me').onclick=async()=>{const r=await api('player',{name:'open'});if(r&&!r.opened)readMe()};
+addEventListener('focus',readMe);
+const hello=k=>me?.name?t(k+'_n',{p:me.name}):t(k);
 const paintUpd=()=>{const b=$('#upd'),n=!!ver&&ver.latest.newer,s=n?t('upd_version',{v:ver.latest.version}):t('updates_h');b.classList.toggle('gold',n);b.title=n?t('upd_install',{v:ver.latest.version}):s;b.setAttribute('aria-label',b.title);b.replaceChildren(icon('download'),el('span',{},s))};
 // Les notes d'une version ont une section par langue, sous un titre « ### Français ».
 function notes(x){
@@ -698,16 +796,20 @@ function pathsPage(){
     !S.gift.installed&&S.found&&[el('h2',{class:'t'},t('gift_h')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>{view='gift';render();turn()}},S.gift.name))]];
 }
 const turn=()=>{if(!calm)$('#view').animate([{opacity:.35},{opacity:1}],{duration:160,easing:'ease-out'})};
-const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat(9).filter(Boolean)));
+const page=(...c)=>$('#view').replaceChildren(el('div',{class:'page'},c.flat(9).filter(Boolean)));
 function render(keep){
-  if(!S)return;const top=$('#main').scrollTop;paintProfile();sidebar();bar();
+  if(!S)return;const top=$('#main').scrollTop;paintGame();paintProfile();sidebar();bar();
   if(!S.found&&(view==='mod'||view==='home'))view='paths';else if(S.diag.phase&&(view==='mod'||view==='home')&&!render.d){render.d=1;view='help'}
   const all=S.allOff&&(view==='mod'||view==='home')?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
   if(q)page(searchPage());else if(view==='home')page(homePage(all));else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update')page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='conflicts')page(conflictsPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
-  paintPresets();if(keep)jump('#main',top);
+  {const k=!q&&view==='mod'?cur:'';if(k!==render.k){render.k=k;born=!!k}}
+  columns();paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);
-  if(f&&f.offsetParent){const p=param(f.dataset.p);if(p)lens(p)}
+  follow.disconnect();document.querySelectorAll('.sheet>.body').forEach(b=>follow.observe(b));
+  // La fiche a sa place réservée : elle s'ouvre sur le premier réglage visible au lieu de laisser un vide.
+  const g=f&&f.offsetParent?f:innerWidth>1080&&[...document.querySelectorAll('.sheet:has(#lens) .row')].find(x=>x.offsetParent);
+  if(g){const p=param(g.dataset.p);if(p)lens(p)}
 }
 function first(){view='home';const m=S.mods.find(m=>!m.tool&&m.params.some(p=>p.name==='DisableBasePowerRequirements'))||S.mods.find(m=>!m.tool&&m.params.length)||S.mods[0];cur=m?m.id:null}
 
@@ -755,7 +857,7 @@ addEventListener('keydown',e=>{
   }
   if(e.key==='F5'&&S){e.preventDefault();refresh()}
 if(e.ctrlKey&&e.key==='s'){e.preventDefault();if(!$('#bar').inert&&!$('#save').disabled)$('#save').click()}if(e.ctrlKey&&e.key==='f'){e.preventDefault();$('#q').focus()}});
-addEventListener('resize',()=>lensP&&lens(lensP));
+addEventListener('resize',()=>{columns();if(lensP)lens(lensP)});
 new EventSource('/live?t='+T).onmessage=e=>{const r=e.data==='true';if(S&&r!==running){running=S.running=r;if(!r&&!edits.size)api('state').then(()=>render(true));else render(true)}};
 // Après un build AMUMSS, les fichiers ont changé : relire au retour dans la fenêtre.
 addEventListener('focus',()=>{if(S&&!edits.size&&(view==='mod'||view==='home'||view==='conflicts')&&!q)api('state').then(()=>{if(!edits.size&&!document.activeElement?.closest?.('.row'))render(true)})});
@@ -774,7 +876,7 @@ if(host){
 // Une langue par fichier dans lang/ ; sans choix, l'outil suit celle de Windows.
 async function setLang(id){
   const r=await api('lang',id?{id}:{});if(!r)return false;
-  U=r.ui;LANG=r.lang;VER=r.version;document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
+  U=r.ui;LANG=r.lang;VER=r.version;if(!setLang.g){setLang.g=1;gotIt=r.understood}document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
   $('#filter').replaceChildren(svgIcon('M3 5h14M6 10h8M8.5 15h3'));$('#filter').title=t('ft_h');$('#filter').setAttribute('aria-label',t('ft_h'));
   $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{},'Starwright'));$('#saves').title=t('ed_nav')+'. '+t('ed_tip');
@@ -782,7 +884,7 @@ async function setLang(id){
   {const b=$('#setb');b.replaceChildren(icon('settings'),el('span',{},t('set_nav')));b.title=t('set_nav');b.setAttribute('aria-label',t('set_nav'))}
   for(const[i,k]of[['wmin','win_min'],['wmax','win_max'],['wclose','win_close']])name(i,k);
   $('#undo').textContent=t('undo');$('#count').title=t('rv_h');$('#review').setAttribute('aria-label',t('rv_h'));$('#save').textContent=t('save');
-  paintUpd();
+  paintUpd();paintMe();
   return true;
 }
 function cursorRow(){
@@ -800,7 +902,7 @@ function langRow(){
   const s=el('select',{class:'sel',onchange:async()=>{if(await setLang(s.value)){opened.clear();render(true)}}},LANGS.map(l=>el('option',{value:l.id,selected:l.id===LANG},l.name)));
   return el('label',{class:'field'},el('b',{},t('lang_h')),s);
 }
-setLang().then(r=>{if(r){
+Promise.all([setLang(),readMe()]).then(([r])=>{if(r){paintMe();
   first();render();checkUpdate();
   // Explications complétées depuis la dernière version de l'outil.
   fetch('/api/texts',{method:'POST',headers:{'X-Token':T},body:JSON.stringify({name:LANG})}).then(f=>f.ok?f.json():{}).then(r=>{if(r.changed)api('state').then(()=>render(true))}).catch(()=>{});
