@@ -243,14 +243,22 @@ function lens(p){
   L.hidden=false;
   if(matchMedia('(max-width:1080px)').matches){L.style.transform='';delete L.dataset.on;if(r.nextSibling!==L)r.after(L);return}
   if(L.parentNode!==sh)sh.append(L);
-  const a=sh.getBoundingClientRect(),b=r.getBoundingClientRect(),m=$('#main').getBoundingClientRect();
-  const y=b.top-a.top+b.height/2,h=L.offsetHeight,floor=m.bottom-a.top-h-($('#bar').inert?16:86);
-  let top=Math.max(0,y-26);if(top>floor)top=Math.max(0,floor);{const f=!L.dataset.on;if(f)L.style.transition='none';L.style.transform=`translateY(${top}px)`;if(f){L.offsetHeight;L.style.transition='';L.dataset.on=1}}
-  // En deux colonnes, le fil d'un réglage de gauche suit le trait sous la ligne, sans barrer son voisin.
-  const x0=b.right-a.left,x1=a.width-300,xe=x1-56,ty=top+20,left=x0<xe-9,yb=left?b.bottom-a.top-.5:y;
-  const W=$('#wire');if(!W.firstChild)W.append(svg('path',{}),svg('rect',{x:-5,y:-5,width:10,height:10}));
-  W.firstChild.style.d=`path("M${x0+6} ${y}L${x0+12} ${y}L${x0+(left?28:12)} ${yb}L${xe+20} ${yb}L${xe+36} ${ty}L${x1} ${ty}")`;W.lastChild.style.transform=`translate(${x0}px,${y}px) rotate(45deg)`;
+  link(true);
 }
+// La fiche ne bouge pas : seul le lien va d'une ligne à l'autre. Il s'attache au bord de la fiche le plus proche, à la hauteur de la ligne.
+function link(glide){
+  const W=$('#wire'),L=$('#lens'),r=document.querySelector('.sheet .row.cur');if(!W)return;
+  const ok=r&&r.offsetParent&&L&&!L.hidden&&L.parentNode===W.parentNode,m=$('#main').getBoundingClientRect(),b=ok&&r.getBoundingClientRect(),y=ok&&b.top+b.height/2;
+  W.classList.toggle('off',!ok||y<m.top||y>m.bottom);if(!ok)return;
+  const a=W.getBoundingClientRect(),c=L.getBoundingClientRect(),left=b.left<c.left,s=left?1:-1;
+  const x0=(left?b.right:b.left)-a.left,x1=(left?c.left:c.right)-a.left,y0=y-a.top,y1=Math.min(Math.max(y,c.top+24),c.bottom-24)-a.top;
+  if(!W.firstChild)W.append(svg('path',{}),svg('rect',{x:-5,y:-5,width:10,height:10}));
+  W.classList.toggle('glide',!!glide);
+  W.firstChild.style.d=`path("M${x0+6*s} ${y0}L${x0+16*s} ${y0}L${x1-16*s} ${y1}L${x1} ${y1}")`;W.lastChild.style.transform=`translate(${x0}px,${y0}px) rotate(45deg)`;
+}
+$('#main').addEventListener('scroll',()=>link(),{passive:true});
+// Un groupe qui s'ouvre déplace les lignes : le lien les suit.
+const follow=new ResizeObserver(()=>link());
 const svg=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
 
 function sheet(ps,modId){
@@ -809,7 +817,10 @@ function render(keep){
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
   columns();paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);
-  if(f&&f.offsetParent){const p=param(f.dataset.p);if(p)lens(p)}
+  follow.disconnect();document.querySelectorAll('.sheet>.body').forEach(b=>follow.observe(b));
+  // La fiche a sa place réservée : elle s'ouvre sur le premier réglage visible au lieu de laisser un vide.
+  const g=f&&f.offsetParent?f:innerWidth>1080&&[...document.querySelectorAll('.sheet:has(#lens) .row')].find(x=>x.offsetParent);
+  if(g){const p=param(g.dataset.p);if(p)lens(p)}
 }
 function first(){view='home';const m=S.mods.find(m=>!m.tool&&m.params.some(p=>p.name==='DisableBasePowerRequirements'))||S.mods.find(m=>!m.tool&&m.params.length)||S.mods[0];cur=m?m.id:null}
 
