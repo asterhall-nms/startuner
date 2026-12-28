@@ -347,7 +347,7 @@
   "fi_on2": "{m} est activé. Plusieurs mods veulent être chargés en premier : vérifie leur ordre.",
   "fi_left": "Il n'est plus chargé en premier.",
   "fi_sect": "Mods chargés en premier",
-  "fi_room": "Le jeu a un nombre limité de places pour les objets qui s'accrochent entre eux, et personne ne connaît ce nombre exact. Le premier de la liste est le plus sûr de marcher. Les suivants marchent tant qu'il reste de la place.",
+  "fi_room": "Le jeu a un nombre limité de places pour les objets qui s'accrochent entre eux, et ce nombre n'est pas connu. Le premier de la liste est le plus sûr de marcher. Les suivants marchent tant qu'il reste de la place.",
   "fi_auto_p": "L'ordre automatique met devant les mods qui ont le moins de modèles 3D, pour laisser de la place aux suivants. C'est une estimation : si les pièces d'un mod ne marchent pas, monte-le.",
   "fi_auto": "Ordre automatique",
   "fi_models_one": "{n} modèle 3D",

@@ -46,6 +46,7 @@ type Mod struct {
 	Undo    bool     `json:"undo"`            // placé par l'outil, on peut revenir en arrière
 	Refused bool     `json:"refused"`         // le joueur ne veut pas suivre la demande
 
+	pos   int // place dans la liste du jeu
 	dir   string
 	files []modFile // ce que le mod change dans le jeu
 	infos string    // son nmsMCM_infos.txt, s'il en a un
@@ -101,14 +102,15 @@ func (a *App) scan() *State {
 	type info struct {
 		on    bool
 		order int
+		pos   int
 	}
 	reg := map[string]info{}
 	if b, err := os.ReadFile(a.settingsFile()); err == nil {
 		s.AllOff = strings.Contains(string(b), `name="DisableAllMods" value="true"`)
-		for _, m := range entryRe.FindAllSubmatch(b, -1) {
+		for i, m := range entryRe.FindAllSubmatch(b, -1) {
 			var o int
 			fmt.Sscan(string(m[2]), &o)
-			reg[strings.ToUpper(unxml(string(m[1])))] = info{string(m[3]) == "true", o}
+			reg[strings.ToUpper(unxml(string(m[1])))] = info{string(m[3]) == "true", o, i}
 		}
 	}
 	vortex, _ := os.ReadFile(filepath.Join(a.modsDir(), "vortex.deployment.json"))
@@ -128,7 +130,7 @@ func (a *App) scan() *State {
 		}
 		m := &Mod{ID: sum([]byte(e.Name()))[:12], Folder: e.Name(), dir: filepath.Join(a.modsDir(), e.Name()), Params: []*Param{}}
 		in, ok := reg[strings.ToUpper(e.Name())]
-		m.Listed, m.Enabled, m.Order = ok, in.on || !ok, in.order
+		m.Listed, m.Enabled, m.Order, m.pos = ok, in.on || !ok, in.order, in.pos
 		m.Tool = strings.Contains(strings.ToUpper(e.Name()), "AMUMSS_E")
 		q, _ := json.Marshal(e.Name())
 		m.Vortex = strings.Contains(vtxt, strings.ToLower(strings.Trim(string(q), `"`))+`\\`)

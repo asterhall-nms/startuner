@@ -424,10 +424,7 @@ func reorder(b []byte, folder string, over []string) ([]byte, bool) {
 	}
 	x := l[from]
 	l = slices.Insert(slices.Delete(l, from, from+1), to, x)
-	for i := range l {
-		l[i].o = i
-	}
-	return renumber(b, l), true
+	return arrange(b, l), true
 }
 
 func (a *App) prefer(id string, over []string) error {

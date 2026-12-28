@@ -294,3 +294,12 @@ kbd{font:500 12px Text;opacity:.75;white-space:nowrap}
 @media(max-width:1080px){#review{padding-inline:24px}}
 @media(max-width:720px){#review{left:210px}}
 .search input::-webkit-search-cancel-button{filter:grayscale(1) brightness(2.2)}
+
+/* Mods chargés en premier */
+.first .link{margin-right:12px}
+.firsts ol{list-style:none;counter-reset:n;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.firsts li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line)}
+.firsts li::before{content:counter(n);font:700 18px Display;color:var(--soft);text-align:center}
+.firsts li .link{font-weight:600;text-align:left}
+.firsts li small{display:block;font-size:14px;color:var(--soft)}
+.mv{padding:7px 9px;line-height:0;border-color:var(--line)}.mv:hover:not(:disabled){border-color:currentColor}.mv:disabled{opacity:.35}

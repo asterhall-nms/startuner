@@ -100,6 +100,7 @@ Livre le fichier `.lua` dans le dossier de ton mod, sous le même nom que dans `
 | `@author` | Ton nom. |
 | `@about` | Une ou deux phrases sur le mod. |
 | `@nexus` | Le numéro dans l'adresse Nexus Mods, pour le bouton. |
+| `@first` | Demande que le mod soit chargé avant les autres, voir plus bas. |
 | `@step 5` | Le pas par défaut de tous les réglages. Chacun peut avoir le sien, voir plus bas. |
 
 **Pour un réglage**, après `@setting Nom` ou à côté de la valeur
@@ -177,6 +178,26 @@ Tout nombre au-dessus de 0 convient, avec un point pour les décimales. Un nombr
 @info.fr Plus haut, tu montes plus vite.
 @info.de Höher heißt schneller steigen.
 ```
+
+## Être chargé en premier
+
+Certains mods ne marchent bien que si le jeu les lit avant les autres. C'est le cas quand leurs pièces de construction ne s'accrochent plus, ou n'ont plus de prises, dès que d'autres gros mods de construction sont installés. Écris alors `@first`, seul sur sa ligne, avec une ligne vide avant :
+
+```
+@mod Mes blocs
+@about De petites pièces pour ta base.
+
+@first
+```
+
+Quand le joueur active ton mod dans l'outil, celui-ci le place en premier dans la liste du jeu, fait une copie avant et lui dit ce qu'il a fait. Si ton mod est déjà activé, l'outil propose de le placer, en un clic. Les autres mods gardent leur ordre, et le joueur peut toujours refuser ou revenir en arrière. Tu n'as aucun script à fournir.
+
+À savoir avant de l'utiliser :
+
+- **En cas de conflit, le premier chargé perd.** Si un autre mod change la même valeur que le tien, c'est la sienne qui compte.
+- **Une seule place est vraiment sûre.** Le jeu a un nombre limité de places pour les objets qui s'accrochent, et ce nombre n'est pas connu. Si plusieurs mods demandent à être premiers, l'outil met devant ceux qui ont le moins de modèles 3D (fichiers `.SCENE.MBIN`), puis le joueur peut changer l'ordre. Ne demande la première place que si ton mod en a besoin.
+- Le jeu doit avoir vu ton mod une fois. Juste après l'installation, le joueur lance le jeu, le ferme, puis ouvre l'outil.
+- Il faut la version 1.13.0 de l'outil, ou une plus récente. Les anciennes ne placent pas le mod ; la ligne vide évite qu'elles affichent `@first` à la suite de ta description.
 
 ## Le score de compatibilité
 

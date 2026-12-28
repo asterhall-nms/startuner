@@ -23,6 +23,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Lets you go back.** Every change is backed up first, and you can undo it from the Backups page.
 - **Keeps your settings** when a mod is updated. If an update resets them, one click puts them back.
 - **Sorts out conflicts.** It compares your mods value by value, shows which one wins, and lets you give priority to another in one click.
+- **Loads a mod first** when that helps, for example if its building parts won't snap together. The other mods keep their order, and you can go back.
 - **Warns you** when the game has turned all your mods off.
 - **Rebuilds script mods for you.** Some mods come as scripts for AMUMSS. The tool runs it in the background, shows the progress, then lets you choose what to install.
 - **Speaks your language**: English, French, Spanish, Portuguese and German.
@@ -41,7 +42,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 **Windows shows a warning the first time.** The tool isn't signed, because a signing certificate costs money every year. If you downloaded it from this page, choose *More info*, then *Run anyway*. If you'd rather check first, all the code is here, and GitHub builds the file you download directly from it.
 
-- **Your saves are never touched.** The tool only changes mod files and the game's list of enabled mods.
+- **Your saves are never touched.** The tool only changes mod files and the game's mod list: which ones are on, and in what order.
 - **It won't save while the game is running**, so it can't get in its way.
 - **It checks every value** and refuses one that doesn't make sense.
 - **Nothing about you is sent anywhere.** It only goes online to check GitHub for updates and new explanations.

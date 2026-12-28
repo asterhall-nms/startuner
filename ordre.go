@@ -1,45 +1,69 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"os"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
 )
 
-// Le jeu lit les mods du plus grand numéro au plus petit : le premier lu a le plus
-// grand. En cas de conflit c'est l'inverse, le plus petit l'emporte (voir prefer).
+// Le premier mod lu est le dernier de la liste du jeu, avec le plus grand numéro. En cas
+// de conflit c'est l'inverse, le premier de la liste l'emporte (voir prefer). On ne sait
+// pas si le jeu suit la place ou le numéro : dans ses propres fichiers les deux vont
+// ensemble, l'outil les garde donc d'accord.
 // Un mod peut demander à être lu en premier avec @first, le joueur aussi.
 
-// ent est un mod dans la liste du jeu, et la place de son numéro dans le fichier.
+// ent est un mod dans la liste du jeu.
 type ent struct {
-	name   string
-	o      int
-	at, to int
+	name       string
+	o          int // son numéro
+	pos        int // sa place dans la liste
+	start, end int // sa fiche dans le fichier
 }
 
 // entries donne les mods du plus petit numéro au plus grand.
 func entries(b []byte) (l []ent) {
-	for _, x := range entryRe.FindAllSubmatchIndex(b, -1) {
+	for i, x := range entryRe.FindAllSubmatchIndex(b, -1) {
 		o, _ := strconv.Atoi(string(b[x[4]:x[5]]))
-		l = append(l, ent{unxml(string(b[x[2]:x[3]])), o, x[4], x[5]})
+		e := ent{unxml(string(b[x[2]:x[3]])), o, i, x[0], x[1]}
+		if n := bytes.Index(b[x[1]:], []byte("\n\t\t</Property>")); n >= 0 {
+			e.end += n
+		}
+		l = append(l, e)
 	}
 	sort.SliceStable(l, func(i, j int) bool { return l[i].o < l[j].o })
 	return
 }
 
-// renumber écrit les numéros de l, sans toucher au reste du fichier.
-func renumber(b []byte, l []ent) []byte {
-	l = slices.Clone(l)
-	sort.Slice(l, func(i, j int) bool { return l[i].at < l[j].at })
+// tidy dit si la place et le numéro de chaque mod sont déjà d'accord.
+func tidy(l []ent) bool {
+	for i, e := range l {
+		if e.pos != i || i > 0 && e.o <= l[i-1].o {
+			return false
+		}
+	}
+	return true
+}
+
+var indexRe = regexp.MustCompile(`^(<Property name="Data" value="GcModSettingsInfo" _index=")\d+`)
+var prioRe = regexp.MustCompile(`(<Property name="ModPriority" value=")\d+`)
+
+// arrange range les fiches dans l'ordre de l et les renumérote, comme le fait le jeu.
+// Rien d'autre ne change dans chaque fiche.
+func arrange(b []byte, l []ent) []byte {
+	slots := slices.Clone(l)
+	sort.Slice(slots, func(i, j int) bool { return slots[i].start < slots[j].start })
 	var r []byte
 	last := 0
-	for _, e := range l {
-		r = append(r, b[last:e.at]...)
-		r = strconv.AppendInt(r, int64(e.o), 10)
-		last = e.to
+	for i, s := range slots {
+		n := []byte("${1}" + strconv.Itoa(i))
+		r = append(r, b[last:s.start]...)
+		r = append(r, prioRe.ReplaceAll(indexRe.ReplaceAll(b[l[i].start:l[i].end], n), n)...)
+		last = s.end
 	}
 	return append(r, b[last:]...)
 }
@@ -48,20 +72,9 @@ func indexOf(l []ent, folder string) int {
 	return slices.IndexFunc(l, func(e ent) bool { return strings.EqualFold(e.name, folder) })
 }
 
-// place met un mod à la position to, comptée sans lui. Les autres gardent leur
-// numéro, sauf s'il faut en pousser pour lui faire de la place : leur ordre ne bouge pas.
+// place met un mod à la position to, comptée sans lui. L'ordre des autres ne bouge pas.
 func place(l []ent, from, to int) []ent {
-	x := l[from]
-	l = slices.Delete(slices.Clone(l), from, from+1)
-	x.o = 0
-	if to > 0 {
-		x.o = l[to-1].o + 1
-	}
-	l = slices.Insert(l, to, x)
-	for i := to + 1; i < len(l) && l[i].o <= l[i-1].o; i++ {
-		l[i].o = l[i-1].o + 1
-	}
-	return l
+	return slices.Insert(slices.Delete(slices.Clone(l), from, from+1), to, l[from])
 }
 
 // First est ce que le joueur a décidé pour la première place d'un mod.
@@ -119,16 +132,16 @@ func (a *App) lift(b []byte, m *Mod, top bool) (nb []byte, under []string, found
 			to--
 		}
 	}
-	if from >= to && (from == 0 || l[from].o > l[from-1].o) {
-		return b, nil, true // déjà bien placé
-	}
-	for to < len(rest) && !a.chosen(rest[to].name) && m.Models < models(a.cur.Mods, rest[to].name) {
+	for from < to && to < len(rest) && !a.chosen(rest[to].name) && m.Models < models(a.cur.Mods, rest[to].name) {
 		to++
 	}
 	for _, e := range l[:from] {
 		under = append(under, e.name)
 	}
-	return renumber(b, place(l, from, to)), under, true
+	if to = max(from, to); to == from && tidy(l) {
+		return b, under, true // déjà bien placé
+	}
+	return arrange(b, place(l, from, to)), under, true
 }
 
 // lifted retient une montée réussie. Le point de retour reste celui d'avant la première.
@@ -146,7 +159,7 @@ func (a *App) lifted(folder string, under []string, manual bool) error {
 }
 
 // orderFirst range les mods de tête, le premier chargé d'abord. Ils échangent leurs
-// numéros entre eux, les autres mods ne changent pas. Sans liste, l'ordre est automatique.
+// places entre eux, les autres mods ne changent pas. Sans liste, l'ordre est automatique.
 func (a *App) orderFirst(ids []string) error {
 	if gameRunning() {
 		return errRunning()
@@ -179,25 +192,27 @@ func (a *App) orderFirst(ids []string) error {
 		return explain(err, p)
 	}
 	l := entries(b)
-	var slots, nums []int
+	var slots []int
 	under := map[string][]string{}
 	for _, m := range mods {
 		i := indexOf(l, m.Folder)
 		if i < 0 {
 			return errChanged()
 		}
-		slots, nums = append(slots, i), append(nums, l[i].o)
+		slots = append(slots, i)
 		for _, e := range l[:i] {
 			under[m.Folder] = append(under[m.Folder], e.name)
 		}
 	}
-	sort.Sort(sort.Reverse(sort.IntSlice(nums)))
+	was := slices.Clone(l)
+	to := slices.Clone(slots)
+	sort.Sort(sort.Reverse(sort.IntSlice(to)))
 	var names []string
 	for k, i := range slots {
-		l[i].o = nums[k]
+		l[to[k]] = was[i]
 		names = append(names, mods[k].Name)
 	}
-	if nb := renumber(b, l); string(nb) != string(b) {
+	if nb := arrange(b, l); string(nb) != string(b) {
 		if err := a.commit(strings.Join(names, ", "), []string{T("bk_order")}, map[string][]byte{p: nb}); err != nil {
 			return err
 		}
@@ -304,7 +319,7 @@ func (a *App) unlift(id string) error {
 		}
 	}
 	if to != from {
-		if err := a.commit(m.Name, []string{T("bk_unlead")}, map[string][]byte{p: renumber(b, place(l, from, to))}); err != nil {
+		if err := a.commit(m.Name, []string{T("bk_unlead")}, map[string][]byte{p: arrange(b, place(l, from, to))}); err != nil {
 			return err
 		}
 	}
@@ -338,7 +353,7 @@ func (a *App) leads(mods []*Mod) {
 		f, ok := a.cfg.First[m.Folder]
 		m.Lead, m.First, m.Undo, m.Refused = true, true, ok && !f.Off, f.Off
 		for _, o := range mods {
-			if o != m && o.Listed && o.Enabled && !o.Empty && !o.Tool && o.Order >= m.Order {
+			if o != m && o.Listed && o.Enabled && !o.Empty && !o.Tool && (o.Order >= m.Order || o.pos > m.pos) {
 				m.First = false
 				if a.wants(o) {
 					m.Ahead = append(m.Ahead, o.ID)

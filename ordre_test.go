@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -54,9 +55,14 @@ func TestLoadFirst(t *testing.T) {
 	id := func(f string) string { return mod(t, a, f).ID }
 	before, _ := os.ReadFile(a.settingsFile())
 	must(t, a, a.loadFirst(id("B")), "B D C A")
-	// Seul le numéro du mod visé a changé.
+	// Le reste de chaque fiche n'a pas bougé : mêmes lignes, dans un autre ordre.
 	b, _ := os.ReadFile(a.settingsFile())
-	if string(b) != strings.Replace(string(before), `"ModPriority" value="1"`, `"ModPriority" value="4"`, 1) {
+	lines := func(b []byte) string {
+		l := strings.Split(string(b), "\n")
+		slices.Sort(l)
+		return strings.Join(l, "\n")
+	}
+	if lines(b) != lines(before) {
 		t.Fatal(string(b))
 	}
 	if m := mod(t, a, "B"); !m.First || !m.Lead || !m.Undo {
@@ -171,19 +177,36 @@ func TestFirstKeyword(t *testing.T) {
 	}
 }
 
-// Des numéros égaux ou très écartés ne doivent pas déranger les autres mods.
-func TestPlaceNumbers(t *testing.T) {
-	l := []ent{{"A", 0, 0, 0}, {"B", 0, 0, 0}, {"C", 7, 0, 0}, {"D", 8, 0, 0}}
-	r := place(l, 0, 3)
-	if r[3].name != "A" || r[3].o != 9 || r[0].o != 0 || r[1].o != 7 {
-		t.Fatal(r)
+// La place et le numéro vont toujours ensemble, et chaque mod garde son état.
+func TestArrange(t *testing.T) {
+	a := ordreGame(t, "", "A", "B", "C", "D")
+	p := a.settingsFile()
+	b, _ := os.ReadFile(p)
+	b, _ = setEnabled(b, "C", false)
+	b = []byte(strings.Replace(string(b), "\t\t\t<Property name=\"EnabledVR\" value=\"false\" />\r\n", "\t\t\t<Property name=\"EnabledVR\" value=\"false\" />\r\n\t\t\t<Property name=\"Dependencies\">\r\n\t\t\t\t<Property name=\"Dependencies\" value=\"9\" />\r\n\t\t\t</Property>\r\n", 1))
+	// Une ancienne version de l'outil ne changeait que les numéros : D 0, A 1, B 2, C 3.
+	for i, n := range []string{"1", "2", "3", "0"} {
+		b = []byte(strings.Replace(string(b), `"ModPriority" value="`+string(rune('0'+i))+`"`, `"ModPriority" value="#`+n+`"`, 1))
 	}
-	r = place(l, 3, 2)
-	if r[2].name != "D" || r[2].o != 1 || r[3].o != 7 {
-		t.Fatal(r)
+	b = []byte(strings.ReplaceAll(string(b), "#", ""))
+	os.WriteFile(p, b, 0o644)
+	a.rescan()
+	if mod(t, a, "C").Lead {
+		t.Fatal("C a le bon numéro mais pas la bonne place")
 	}
-	r = place(l, 3, 0)
-	if r[0].name != "D" || r[0].o != 0 || r[1].o != 1 || r[2].o != 0 && r[2].o != 2 || r[3].o != 7 {
-		t.Fatal(r)
+	must(t, a, a.loadFirst(mod(t, a, "C").ID), "C B A D")
+	b, _ = os.ReadFile(p)
+	l := entries(b)
+	if !tidy(l) || mod(t, a, "C").Enabled || !mod(t, a, "D").Enabled || !mod(t, a, "C").First {
+		t.Fatal(string(b))
+	}
+	c := string(b[l[3].start:l[3].end])
+	if !strings.Contains(c, `_index="3"`) && strings.Contains(string(b), `_index="1"`) || !strings.Contains(c, `value="9"`) || strings.Count(string(b), "GcModSettingsInfo") != 4 || !strings.HasSuffix(string(b), "\t\t</Property>\r\n\t</Property>\r\n</Data>") {
+		t.Fatal(string(b))
+	}
+	must(t, a, a.prefer(mod(t, a, "B").ID, []string{mod(t, a, "D").ID}), "C A D B")
+	b, _ = os.ReadFile(p)
+	if !tidy(entries(b)) {
+		t.Fatal(string(b))
 	}
 }
