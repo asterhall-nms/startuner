@@ -11,7 +11,6 @@ night.addEventListener('change',paintTheme);paintTheme();
 const t=(k,v={})=>(U[k]||k).replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);
 const tn=(k,n,v={})=>t(k+(new Intl.PluralRules(LANG).select(n)==='one'?'_one':'_other'),{n:n.toLocaleString(LANG),...v});
 const dec=()=>(1.5).toLocaleString(LANG)[1];
-let folded=false;
 let S=null,cur=null,view='mod',running=false,adv=false,q='';
 const edits=new Map(),opened=new Map();
 
@@ -48,7 +47,7 @@ function jump(id,y){const l=glide[id];if(!l){$(id).scrollTop=y;return}l.resize()
 
 function toast(msg,o={}){
   const d=el('div',{class:o.err?'err':null},el('span',{},msg),o.act&&el('button',{onclick:()=>{d.remove();o.act[1]()}},o.act[0]));
-  $('#toast').style.left=$('#prof').getBoundingClientRect().right+12+'px';$('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),calm?0:180)},o.act||o.err?12000:4500);
+  $('#toast').style.left=$('#prof').getBoundingClientRect().right+12+'px';$('#toast').style.right=innerWidth-$('#upd').getBoundingClientRect().left+12+'px';$('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),calm?0:180)},o.act||o.err?12000:4500);
 }
 
 const has=m=>m.params.some(p=>!p.advanced);
@@ -58,28 +57,36 @@ const plain=m=>!m.tool&&!m.house&&!has(m)&&!known(m);
 const idle=m=>!m.tool&&(!m.enabled||m.empty);
 // Le mod ouvert et ceux qu'on est en train de régler restent dans la liste, quels que soient les filtres.
 const seen=m=>view==='mod'&&!q&&cur===m.id||m.params.some(p=>edits.has(p.id))||!(m.hidden||S.hideOff&&idle(m)||S.hidePlain&&plain(m));
+const isShut=k=>!!(S.shut||{})[k];
+// Une partie de la liste, repliable. L'outil retient ce qui est replié.
+function part(k,head,l,item,o={}){
+  const shut=isShut(k),box=el('div',{class:'fold'+(shut?' shut':''),id:'f-'+k},el('div',{},l.length?l.map(item):el('p',{class:'void'},t('fo_empty'))));box.inert=shut;
+  const b=el('button',{class:'fo','aria-expanded':String(!shut),'aria-controls':'f-'+k,oncontextmenu:o.menu&&(e=>{e.preventDefault();o.menu(b,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)}),onclick:()=>{
+    const on=!isShut(k);(S.shut=S.shut||{})[k]=on;b.setAttribute('aria-expanded',String(!on));box.classList.toggle('shut',on);box.inert=on;pill();api('fold',{name:k,enabled:on})}},head,el('small',{},l.length.toLocaleString(LANG)));
+  const more=o.menu&&el('button',{class:'more','aria-haspopup':'menu','aria-expanded':'false','aria-label':t('fo_more',{g:o.name}),title:t('fo_more',{g:o.name}),onclick:e=>o.menu(e.currentTarget)},icon('dots'));
+  return el('section',{class:o.cls||'part',title:o.title,...(o.drop||{})},el('h2',{class:'folds'},b,more),box);
+}
 function sidebar(){
-  const cat=[[t('cat_house'),m=>!m.tool&&m.house,'house'],[t('cat_known'),m=>!m.tool&&!m.house&&known(m)],[t('cat_set'),m=>!m.tool&&!m.house&&!known(m)&&has(m)],[t('cat_none'),plain,'folds'],[t('cat_tools'),m=>m.tool]];
+  const free=m=>!m.tool&&!groupOf(m);
+  const cat=[['known',t('cat_known'),m=>free(m)&&!m.house&&known(m)],['set',t('cat_set'),m=>free(m)&&!m.house&&!known(m)&&has(m)],['none',t('cat_none'),m=>free(m)&&plain(m)],['tools',t('cat_tools'),m=>m.tool]];
   const list=S.mods.filter(seen),away=S.mods.length-list.length;
   const top=$('#list').scrollTop,item=m=>{
     const n=m.params.filter(p=>edits.has(p.id)).length;
-    return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),'data-m':m.id,'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)},oncontextmenu:e=>{e.preventDefault();modMenu(m,e)}},
+    return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),title:m.note||null,...drag(m),'data-m':m.id,'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)},oncontextmenu:e=>{e.preventDefault();modMenu(m,e)}},
       el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):m.empty?el('small',{},t('s_empty')):null)};
-  const home=el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{},t('hm_nav')));
-  const again=el('button',{class:'mod home again',title:t('rf_tip'),onclick:refresh},svgIcon('M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5'),el('span',{},t('rf_btn')));
-  $('#mods').replaceChildren(home,again,...cat.flatMap(([h,f,kind])=>{
-    const l=list.filter(f);if(!l.length)return[];
-    if(kind==='house')return[el('section',{class:'house'},el('h2',{title:t('house_tip')},el('img',{src:'/asterhall.svg',alt:'',draggable:'false'}),h),...l.map(item))];
-    if(kind!=='folds')return[el('h2',{},h),...l.map(item)];
-    const box=el('div',{class:'fold'+(folded?' shut':''),id:'nocfg'},el('div',{},l.map(item)));box.inert=folded;
-    const b=el('button',{'aria-expanded':String(!folded),'aria-controls':'nocfg',onclick:()=>{
-      folded=!folded;b.setAttribute('aria-expanded',String(!folded));box.classList.toggle('shut',folded);box.inert=folded;api('fold',{enabled:folded})}},h,el('small',{},l.length.toLocaleString(LANG)));
-    return[el('h2',{class:'folds'},b),box]}),
+  const home=el('div',{class:'homes'},el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{},t('hm_nav'))),
+    el('button',{class:'more again','aria-label':t('rf_btn'),title:t('rf_tip'),onclick:refresh},icon('refresh')));
+  const house=list.filter(m=>free(m)&&m.house);
+  $('#mods').replaceChildren(home,
+    ...(house.length?[part('house',[el('img',{src:'/asterhall.svg',alt:'',draggable:'false'}),el('span',{},t('cat_house'))],house,item,{cls:'house',title:null})]:[]),
+    ...S.groups.map(g=>part('g'+g.id,[el('span',{class:'tile mini','data-tint':g.color},icon(g.icon)),el('span',{},gname(g))],list.filter(m=>m.group===g.id),item,{cls:'part grp2',name:gname(g),menu:(b,at)=>groupMenu(g,b,at),drop:drop(g)})),
+    ...cat.flatMap(([k,h,f])=>{const l=list.filter(f);return l.length?[part(k,el('span',{},h),l,item,k==='tools'?{}:{drop:drop(null)})]:[]}),
     ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]),
-    ...(away?[el('button',{class:'away','aria-haspopup':'menu',onclick:e=>filterMenu(e.currentTarget)},tn('ft_away',away))]:[]));
+    el('div',{class:'tail'},S.mods.length?el('button',{class:'away',onclick:()=>groupBox()},icon('plus'),t('fo_new')):null,
+      away?el('button',{class:'away','aria-haspopup':'menu',onclick:e=>filterMenu(e.currentTarget)},tn('ft_away',away)):null));
   $('#filter').classList.toggle('on',S.hideOff||S.hidePlain||S.mods.some(m=>m.hidden));
   jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.textContent=tn('cf_nav',n)}
-  document.querySelectorAll('.foot [data-view]').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
+  document.querySelectorAll('[data-view]').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
 }
 // Relit les dossiers et dit ce qui a changé depuis la dernière lecture.
 async function refresh(){
@@ -97,7 +104,7 @@ const svgIcon=d=>{const s=svg('svg',{viewBox:'0 0 20 20','aria-hidden':'true',cl
 // Le repère du mod choisi glisse d'une ligne à l'autre.
 let pillY=null;
 function pill(){
-  const b=$('.mod[aria-current=true]');if(!b){pillY=null;return}
+  $('.pill')?.remove();const b=$('.mod[aria-current=true]');if(!b||b.closest('.fold.shut')){pillY=null;return}
   const y=b.offsetTop,p=el('span',{class:'pill','aria-hidden':'true'});
   p.style.top=y+'px';p.style.height=b.offsetHeight+'px';p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px';$('#mods').prepend(p);
   if(pillY!=null&&pillY!==y&&!calm)p.animate([{transform:`translateY(${pillY-y}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -217,6 +224,7 @@ function row(p,showMod){
 }
 const ICON={"info": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8\"/><path d=\"M10 9v5M10 6v.2\"/></svg>", "warn": "<svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M10 2.6 18.4 17H1.6ZM10 8v4M10 14.4v.2\"/></svg>"};
 let lensP=null;
+const pinOf=p=>{const m=S.mods.find(m=>m.params.includes(p));return!!m&&pinned('set',setId(m,p))};
 function lens(p){
   const sh=document.querySelector('.sheet'),L=$('#lens');if(!sh||!L)return;
   const r=sh.querySelector(`[data-p="${p.id}"]`);if(!r)return;
@@ -230,6 +238,7 @@ function lens(p){
     p.warn&&block('warn',p.warn),far&&block('warn',t('out_adv',{a:lw==null?'−∞':fr(String(lw)),b:hg==null?'∞':fr(String(hg))})),!p.auto&&said,
     el('dl',{},el('dt',{},t('at_start')),el('dd',{},fr(out(p,p.orig))),p.game&&[el('dt',{},t(p.gameBy?'no_mod_by':'no_mod')),el('dd',{},fr(out(p,p.game)))],p.lost&&[el('dt',{},t('your_value')),el('dd',{},fr(out(p,p.lost)))],lim,el('dt',{},t('tech_name')),el('dd',{},tech(p.name)),p.comment&&!note&&!p.game&&[el('dt',{},t('author_note')),el('dd',{lang:'en'},p.comment)],lw!=null&&hg!=null&&[el('dt',{},t('advised')),el('dd',{},t('range_v',{a:fr(String(lw)),b:fr(String(hg))}))]),
     !same(p,val(p),p.orig)&&el('button',{class:'link',onclick:()=>{edits.set(p.id,p.orig);if(same(p,p.orig,p.value))edits.delete(p.id);bad.delete(p.id);r.replaceWith(row(p,r.dataset.m));render(true);lens(p)}},t('reset')),
+    el('button',{class:'link pinb',onclick:async()=>{const m=S.mods.find(m=>m.params.includes(p));if(m&&await pinIt('set',setId(m,p))){const x=param(p.id);if(x)lens(x)}}},t(pinOf(p)?'pin_off':'pin_on')),
     !edits.has(p.id)&&!p.lost&&el('div',{class:'keep'},p.kept&&el('span',{},t('keep_yes')),el('button',{class:'link',onclick:async()=>{if(await api('keep',{id:p.id,enabled:!p.kept}))render(true)}},t(p.kept?'keep_off':'keep_on')))].filter(Boolean));
   L.hidden=false;
   if(matchMedia('(max-width:1080px)').matches){L.style.transform='';delete L.dataset.on;if(r.nextSibling!==L)r.after(L);return}
@@ -273,9 +282,10 @@ function modPage(m){
     toast(t(alone?'fi_on':'fi_on2',{m:m.name}),{act:alone?[t('fi_undo'),()=>unplace(m)]:[t('fi_see'),()=>show('conflicts')]})}});
   sw.checked=m.enabled&&!m.empty;
   const P=m.params.filter(p=>adv||!p.advanced||edits.has(p.id)),ex=P.filter(p=>p.source==='exml'),lu=P.filter(p=>p.source==='lua'),hid=m.params.filter(p=>p.advanced).length;
-  const out=[el('div',{class:'head'},el('div',{},el('div',{class:'title'},el('h1',{},m.name),m.score&&bolt(m)),el('p',{class:'lead'},m.desc||t('no_desc')),(m.house||m.author)&&el('p',{class:'who'},m.house&&el('span',{class:'ours',title:t('house_tip')},el('img',{src:'/asterhall.svg',alt:''}),t('house_one')),m.author&&t('by',{a:m.author}))),
+  const out=[el('div',{class:'head'},el('div',{},el('div',{class:'title'},el('h1',{},m.name),m.score&&bolt(m)),el('p',{class:'lead'},m.desc||t('no_desc')),(m.house||m.author)&&el('p',{class:'who'},m.house&&el('span',{class:'ours',title:t('house_tip')},el('img',{src:'/asterhall.svg',alt:''}),t('house_one')),m.author&&t('by',{a:m.author})),m.before&&m.enabled&&!m.empty&&el('p',{class:'who'},t('od_one',{d:day(S.gameDate)})),!m.tool&&memo(m)),
       el('div',{class:'state'},!m.tool&&!(m.gift&&!m.nexus)&&el('button',{class:'plain nx',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')),el('span',{},t(m.empty?'s_empty':m.enabled?'s_on':'s_off')),el('span',{class:'sw'},sw,el('s')))),
     el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,can&&!m.tool&&!leading(m)&&!(m.asks&&!m.refused)&&el('button',{class:'link',onclick:()=>firstBox(m)},t('fi_btn')),el('button',{class:'link',onclick:()=>hideMod(m,!m.hidden)},t(m.hidden?'ft_unhide':'ft_hide')),
+      !m.tool&&el('button',{class:'link','aria-haspopup':'menu',onclick:e=>placeMenu(m,e.currentTarget)},groupOf(m)?t('fo_is',{g:gname(groupOf(m))}):t('fo_in')),
       !m.tool&&el('button',{class:'link',disabled:running||!!S.diag.phase,onclick:()=>m.gift?gift('del'):cleanBox(m)},t(m.gift?'gift_del':'dl_one')))];
   if(m.empty)out.push(note(t(m.vortex?'empty_vortex':'empty_dir')));
   else if(!m.listed)out.push(note(t('unseen')));
@@ -499,16 +509,16 @@ function firstsList(){
 // --- Accueil ---
 function homePage(all){
   const mods=S.mods.filter(m=>!m.tool),on=S.allOff?0:mods.filter(m=>m.enabled&&!m.empty).length,n=clashes().length,p=active();
-  const lead=S.allOff?[]:firsts(),notes=[all,gameNote(),lostNote(),askNote()].filter(Boolean),warn=notes.length||n;
+  const lead=S.allOff?[]:firsts(),notes=[all,gameNote(),lostNote(),askNote()].filter(Boolean),warn=notes.length||n,tidy=sortNote();
   const line=(k,v,b)=>el('div',{},el('dt',{},t(k)),el('dd',{},v),b||el('span'));
   const link=(k,f,v)=>el('button',{class:'link',onclick:f},t(k,v));
   const recent=el('div',{class:'recent'});
   if(mods.length)fetch('/api/backups',{method:'POST',headers:{'X-Token':T},body:'{}'}).then(f=>f.ok?f.json():[]).then(l=>{
     if(!l.length)return;
     recent.append(el('h2',{class:'t'},t('hm_recent')),el('ul',{},l.slice(0,3).map(b=>el('li',{},el('div',{},el('b',{},b.title),(b.lines||[]).length?el('span',{},b.lines[0]+(b.lines.length>1?` (+${(b.lines.length-1).toLocaleString(LANG)})`:'')):null),el('time',{},new Date(b.when).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))))),link('hm_all',()=>show('history')))}).catch(()=>{});
-  return[notes,el('div',{class:'hero'},el('div',{},el('h1',{},t(running?'hm_run':warn?'hm_warn':'hm_ok')),el('p',{class:'lead'},t(running?'hm_run_p':mods.length?'hm_ok_p':'nomods_p'))),
+  return[notes,tidy,el('div',{class:'hero'},el('div',{},el('h1',{},t(running?'hm_run':warn?'hm_warn':'hm_ok')),el('p',{class:'lead'},t(running?'hm_run_p':mods.length?'hm_ok_p':'nomods_p'))),
       S.steam&&!running?el('button',{class:'primary big',onclick:()=>edits.size?toast(t('hm_unsaved'),{err:true}):api('play').then(r=>r&&toast(t('hm_start')))},t('play')):null),
-    el('dl',{class:'status'},
+    pinCards(),el('dl',{class:'status'},
       line('hm_prof',[el('i',{'data-color':p.color}),p.name],link('hm_change',()=>menu(true))),
       line('hm_mods',t('hm_mods_v',{a:on.toLocaleString(LANG),b:mods.length.toLocaleString(LANG)}),link('mods_folder',()=>api('open',{id:'mods'}))),
       S.mods.some(idle)?line('hm_idle',S.mods.filter(idle).length.toLocaleString(LANG),running||S.diag.phase?null:link('dl_sort',()=>cleanBox())):null,
@@ -518,12 +528,12 @@ function homePage(all){
     recent];
 }
 function gameNote(){
-  return S.gameNew?note(t('gm_new'),el('div',{class:'two'},el('button',{class:'plain',onclick:async()=>{if(await api('gameseen'))render(true)}},t('gone_ok')),el('button',{class:'link',onclick:()=>{view='help';render();turn()}},t('dg_title')))):null;
+  return S.gameNew?note(t('gm_new'),el('div',{class:'two'},el('button',{class:'plain',onclick:async()=>{if(await api('gameseen'))render(true)}},t('gone_ok')),el('button',{class:'link',onclick:()=>{show('help');if(!S.diag.phase)$('#olds')?.scrollIntoView()}},t('od_see')))):null;
 }
 let hits=[],hit=-1,hitMods=[];
 function searchPage(){
   const w=norm(q).split(/\s+/).filter(Boolean),res=[],mods=[];
-  for(const m of S.mods){if(w.every(x=>norm(m.name+' '+m.folder).includes(x)))mods.push(m);for(const p of m.params)if(w.every(x=>norm([p.label,p.name,p.group,p.help,m.name].join(' ')).includes(x)))res.push([m,p])}
+  for(const m of S.mods){if(w.every(x=>norm([m.name,m.folder,m.note,groupOf(m)&&gname(groupOf(m))].join(' ')).includes(x)))mods.push(m);for(const p of m.params)if(w.every(x=>norm([p.label,p.name,p.group,p.help,m.name].join(' ')).includes(x)))res.push([m,p])}
   const body=el('div',{class:'body'},el('div',{class:'rows grp'},res.slice(0,80).map(([m,p])=>row(p,m.name))));
   res.sort((a,b)=>a[1].advanced-b[1].advanced);hits=res.slice(0,80);hit=-1;hitMods=mods;
   return[el('h1',{},t('search_h')),el('p',{class:'lead'},res.length?tn('found',res.length)+(res.length>80?' '+t('found_more'):''):t('found_none')),
@@ -532,10 +542,10 @@ function searchPage(){
     res.length?el('div',{class:'sheet'},body,wire(),el('aside',{id:'lens',hidden:true})):null];
 }
 async function historyPage(){
-  const l=await api('backups');if(!l||view!=='history'||q)return;
+  const l=await api('backups'),bin=await api('bin');if(!l||!bin||view!=='history'||q)return;
   page(el('h1',{},t('history')),el('p',{class:'lead'},t('hist_p')),
-    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'copies'})},t('hist_open'))),
-    el('div',{style:'margin-top:26px'},l.length?l.map(b=>el('div',{class:'bk'},el('time',{},new Date(b.when).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),el('div',{},el('b',{},b.title),el('ul',{},(b.lines||[]).slice(0,8).map(x=>el('li',{},x)),b.lines&&b.lines.length>8?el('li',{},t('more_n',{n:b.lines.length-8})):null)),
+    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'copies'})},t('hist_open')),bin.length>0&&el('button',{class:'link',onclick:()=>api('open',{id:'trash'})},t('dl_bin'))),
+    binList(bin),bin.length>0&&el('h2',{class:'t'},t('bn_sets')),el('div',{class:'bks'},l.length?l.map(b=>el('div',{class:'bk'},el('time',{},new Date(b.when).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),el('div',{},el('b',{},b.title),el('ul',{},(b.lines||[]).slice(0,8).map(x=>el('li',{},x)),b.lines&&b.lines.length>8?el('li',{},t('more_n',{n:b.lines.length-8})):null)),
       el('button',{class:'plain',onclick:async()=>{if(await api('restore',{id:b.id})){toast(t('restored'));render()}}},t('go_back')))):el('div',{class:'empty'},el('h2',{},t('nobk_h')),el('p',{},t('nobk_p')))));
 }
 var ver=null;
@@ -544,9 +554,10 @@ async function checkUpdate(loud){
   if(loud)r=await api('version');
   else try{const f=await fetch('/api/version',{method:'POST',headers:{'X-Token':T},body:'{}'});r=f.ok?await f.json():null}catch{r=null}
   if(!r)return;
-  ver=r;if(view==='home'&&!q)render(true);const b=$('#upd');b.hidden=!r.latest.newer;b.textContent=t('upd_install',{v:r.latest.version});
-  if(loud){if(r.latest.newer){view='update';render()}else toast(t('upd_latest'))}
+  ver=r;paintUpd();if((view==='home'||view==='update')&&!q)render(true);
+  if(loud&&!r.latest.newer)toast(t('upd_latest'))
 }
+const paintUpd=()=>{const b=$('#upd'),n=!!ver&&ver.latest.newer,s=n?t('upd_version',{v:ver.latest.version}):t('updates_h');b.classList.toggle('gold',n);b.title=n?t('upd_install',{v:ver.latest.version}):s;b.setAttribute('aria-label',b.title);b.replaceChildren(icon('download'),el('span',{},s))};
 // Les notes d'une version ont une section par langue, sous un titre « ### Français ».
 function notes(x){
   const p=x.replace(/\r/g,'').split(/^### +/m),by={};
@@ -586,6 +597,7 @@ function filterMenu(b,focus){
   const away=S.mods.filter(m=>m.hidden),off=S.mods.filter(idle).length;
   popup(b,[el('p',{},t('ft_h')),it(t('ft_off'),flip('off',!S.hideOff,0),{on:S.hideOff,stay:true}),it(t('ft_plain'),flip('plain',!S.hidePlain,1),{on:S.hidePlain,stay:true}),
     ...(away.length?[sep(),el('p',{},t('ft_mine')),...away.map(m=>it(m.name,()=>hideMod(m,false),{key:t('ft_show'),cls:'back'}))]:[]),
+    sep(),it(t('so_auto'),async()=>{if(await group({op:'auto',enabled:S.sort!=='on'})){filterMenu(b.isConnected?b:$('#filter'),2+away.length);toast(t(S.sort==='on'?'so_done':'so_no_done'))}},{on:S.sort==='on',stay:true}),
     sep(),it(t('dl_all'),()=>cleanBox(),{off:!off||running||!!S.diag.phase,key:off?off.toLocaleString(LANG):''})],{focus});
 }
 async function hideMod(m,on){
@@ -595,7 +607,7 @@ async function hideMod(m,on){
 }
 function modMenu(m,e){
   const r=e.currentTarget.getBoundingClientRect(),at=e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:{x:r.left+30,y:r.bottom};
-  popup(e.currentTarget,[el('p',{},m.name),it(t('open_folder'),()=>api('open',{id:m.id})),it(t(m.hidden?'ft_unhide':'ft_hide'),()=>hideMod(m,!m.hidden)),
+  popup(e.currentTarget,[el('p',{},m.name),...(m.tool?[]:[it(t('fo_in')+'…',()=>placeMenu(m,document.querySelector(`[data-m="${m.id}"]`),at)),it(t(pinned('mod',m.folder)?'pin_off':'pin_on'),()=>pinIt('mod',m.folder)),sep()]),it(t('open_folder'),()=>api('open',{id:m.id})),it(t(m.hidden?'ft_unhide':'ft_hide'),()=>hideMod(m,!m.hidden)),
     ...(m.tool?[]:[sep(),it(t(m.gift?'gift_del':'dl_one'),()=>m.gift?gift('del'):cleanBox(m),{off:running||!!S.diag.phase})])],{at});
 }
 // --- Supprimer : un mod, ou tous ceux qui ne servent pas ---
@@ -609,7 +621,7 @@ function cleanBox(one){
     const gone=r.gone||[],kept=r.kept||[];
     if(view==='mod'&&!S.mods.some(m=>m.id===cur)){first();lensP=null;render();jump('#main',0)}else render(true);
     if(kept.length)return toast((gone.length?tn('dl_done',gone.length,{m:gone[0]})+' ':'')+t('dl_kept',{m:kept.join(', ')}),{err:true});
-    toast(tn('dl_done',gone.length,{m:gone[0]}),{act:[t('dl_bin'),()=>api('open',{id:'trash'})]});
+    toast(tn('dl_done',gone.length,{m:gone[0]}),{act:[t('bn_see'),()=>show('history')]});
   }});
   const upd=()=>{const p=l.filter(m=>pick.has(m.id));ok.disabled=!p.length||running;ok.textContent=one?t('dl_one'):tn('dl_go',p.length);
     say.replaceChildren(...[p.some(m=>m.vortex)&&el('div',{class:'fixes'},t(one?'dl_vortex1':'dl_vortex')),p.some(m=>m.script)&&el('p',{},t('dl_script',{m:p.filter(m=>m.script).map(m=>m.name).join(', ')}))].filter(Boolean))};
@@ -660,11 +672,13 @@ function helpPage(){
   if(d.phase==='found'){const m=S.mods.find(m=>m.folder===d.suspects[0]);return[el('h1',{},t('dg_found',{m:nm(d.suspects[0])})),el('p',{class:'lead'},t('dg_found_p')),
     el('div',{class:'acts'},act('dg_keep_off',{name:'end',enabled:true},'primary'),act('dg_keep_on',{name:'end'}),m?el('button',{class:'link',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')):null)]}
   if(d.phase==='clean')return[el('h1',{},t('dg_clean')),el('p',{class:'lead'},t('dg_clean_p')),el('div',{class:'acts'},act('gone_ok',{name:'end'}))];
-  return[el('h1',{},t('help_nav')),el('h2',{class:'t'},t('dg_h')),el('p',{class:'lead'},t('dg_p')),el('div',{class:'acts'},act('dg_start',{name:'start'})),
+  return[el('h1',{},t('help_nav')),oldPart(),el('h2',{class:'t'},t('dg_h')),el('p',{class:'lead'},t('dg_p')),el('div',{class:'acts'},act('dg_start',{name:'start'})),
     el('h2',{class:'t'},t('cf_h')),el('p',{class:'lead'},t('cf_help')),el('div',{class:'acts'},el('button',{class:'plain',onclick:()=>show('conflicts')},t('cf_check'))),
     el('h2',{class:'t'},t('rp_h')),el('p',{class:'lead'},t('rp_p')),el('div',{class:'acts'},el('button',{class:'plain',onclick:()=>api('web',{name:'report'})},t('rp_btn')))];
 }
 function updatePage(){
+  if(!ver||!ver.latest.newer)return[el('h1',{},t('updates_h')),el('p',{class:'lead'},t('upd_using',{v:ver?ver.current:VER})+' '+t(ver?'upd_latest':'upd_wait')+' '+t('upd_info')),
+    el('div',{class:'acts'},el('button',{class:'primary',onclick:()=>checkUpdate(true)},t('upd_check'))),ver&&ver.latest.version===ver.current&&ver.latest.notes&&[el('h2',{class:'t'},t('upd_version',{v:ver.current})),el('p',{class:'notes'},notes(ver.latest.notes))]];
   const l=ver.latest,b=el('button',{class:'primary',onclick:async()=>{
     if(edits.size)return toast(t('upd_pending'),{err:true});
     b.disabled=true;b.textContent=t('upd_busy');
@@ -677,11 +691,11 @@ function updatePage(){
 }
 function pathsPage(){
   const g=el('input',{value:S.game,spellcheck:'false'}),a=el('input',{value:S.amumss,spellcheck:'false'});
-  return[el('h1',{},t('tool')),langRow(),themeRow(),cursorRow(),el('h2',{class:'t'},t('paths_h')),el('p',{class:'lead'},t(S.found?'paths_ok':'paths_missing')),
+  return[el('h1',{},t('set_nav')),langRow(),themeRow(),cursorRow(),el('h2',{class:'t'},t('paths_h')),el('p',{class:'lead'},t(S.found?'paths_ok':'paths_missing')),
     el('label',{class:'field'},el('b',{},'No Man\u2019s Sky'),el('span',{},t('game_hint')),g),
     el('label',{class:'field'},el('b',{},'AMUMSS'),el('span',{},t('amumss_hint')),a),
     el('div',{style:'margin-top:22px'},el('button',{class:'primary',onclick:async()=>{if(await api('paths',{game:g.value,amumss:a.value})){toast(t('paths_saved'));first();render()}}},t('paths_save'))),
-    !S.gift.installed&&S.found&&[el('h2',{class:'t'},t('gift_h')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>{view='gift';render();turn()}},S.gift.name))],el('h2',{class:'t'},t('updates_h')),el('p',{class:'lead'},(ver?t('upd_using',{v:ver.current})+' ':'')+t('upd_info')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>checkUpdate(true)},t('upd_check')))];
+    !S.gift.installed&&S.found&&[el('h2',{class:'t'},t('gift_h')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>{view='gift';render();turn()}},S.gift.name))]];
 }
 const turn=()=>{if(!calm)$('#view').animate([{opacity:.35},{opacity:1}],{duration:160,easing:'ease-out'})};
 const page=(...c)=>$('#view').replaceChildren(...[running&&el('div',{class:'strip'},t('running'))].filter(Boolean),el('div',{class:'page'},c.flat(9).filter(Boolean)));
@@ -689,7 +703,7 @@ function render(keep){
   if(!S)return;const top=$('#main').scrollTop;paintProfile();sidebar();bar();
   if(!S.found&&(view==='mod'||view==='home'))view='paths';else if(S.diag.phase&&(view==='mod'||view==='home')&&!render.d){render.d=1;view='help'}
   const all=S.allOff&&(view==='mod'||view==='home')?note(t('all_off'),el('button',{class:'plain',onclick:async()=>{if(await api('allon')){render();toast(t('all_done'))}}},t('all_on'))):null;
-  if(q)page(searchPage());else if(view==='home')page(homePage(all));else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update'&&ver)page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='conflicts')page(conflictsPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
+  if(q)page(searchPage());else if(view==='home')page(homePage(all));else if(view==='history')historyPage();else if(view==='paths')page(pathsPage());else if(view==='update')page(updatePage());else if(view==='profiles')page(profilesPage());else if(view==='gift')page(giftPage());else if(view==='conflicts')page(conflictsPage());else if(view==='help')page(helpPage());else if(view==='build'){if(job)page(buildPage());watch()}
   else{const m=S.mods.find(m=>m.id===cur);m?page(all,gameNote(),lostNote(),modPage(m)):page(el('h1',{},t('nomods_h')),el('p',{class:'lead'},t('nomods_p')),el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:'mods'})},t('mods_folder'))))}
   paintPresets();if(keep)jump('#main',top);
   const f=lensP&&document.querySelector(`[data-p="${lensP.id}"]`);
@@ -714,7 +728,7 @@ $('#saves').addEventListener('click',async()=>{
   if(r.editor==='started')toast(t('ed_start'));
   if(r.editor==='absent')toast(t('ed_none'),{act:[t('ed_get'),()=>api('editor',{name:'get'})]});
 });
-document.querySelectorAll('.foot [data-view]').forEach(b=>b.addEventListener('click',()=>{q='';$('#q').value='';view=b.dataset.view;lensP=null;render();jump('#main',0);turn()}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
 $('#undo').addEventListener('click',()=>{const from=shown();edits.clear();bad.clear();review(false);render(true);slide(from)});
 $('#count').addEventListener('click',()=>review());
 $('#save').addEventListener('click',async()=>{
@@ -760,14 +774,15 @@ if(host){
 // Une langue par fichier dans lang/ ; sans choix, l'outil suit celle de Windows.
 async function setLang(id){
   const r=await api('lang',id?{id}:{});if(!r)return false;
-  U=r.ui;LANG=r.lang;VER=r.version;folded=r.folded;document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
+  U=r.ui;LANG=r.lang;VER=r.version;document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
   $('#filter').replaceChildren(svgIcon('M3 5h14M6 10h8M8.5 15h3'));$('#filter').title=t('ft_h');$('#filter').setAttribute('aria-label',t('ft_h'));
-  $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{},'Starwright',el('small',{},t('ed_nav'))));$('#saves').title=t('ed_tip');
-  $('[data-view=history]').textContent=t('history');$('[data-view=paths]').textContent=t('tool');$('[data-view=help]').textContent=t('help_nav');
+  $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{},'Starwright'));$('#saves').title=t('ed_nav')+'. '+t('ed_tip');
+  for(const[v,i,k]of[['history','archive','history'],['help','help','help_nav']]){const b=$('.foot [data-view='+v+']');b.replaceChildren(icon(i));b.title=t(k);b.setAttribute('aria-label',t(k))}
+  {const b=$('#setb');b.replaceChildren(icon('settings'),el('span',{},t('set_nav')));b.title=t('set_nav');b.setAttribute('aria-label',t('set_nav'))}
   for(const[i,k]of[['wmin','win_min'],['wmax','win_max'],['wclose','win_close']])name(i,k);
   $('#undo').textContent=t('undo');$('#count').title=t('rv_h');$('#review').setAttribute('aria-label',t('rv_h'));$('#save').textContent=t('save');
-  if(ver)$('#upd').textContent=t('upd_install',{v:ver.latest.version});
+  paintUpd();
   return true;
 }
 function cursorRow(){

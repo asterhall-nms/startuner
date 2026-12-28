@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 )
 
 type Mod struct {
@@ -51,6 +52,11 @@ type Mod struct {
 	Hidden    bool     `json:"hidden"`              // retiré de la liste sur ce profil
 	Elsewhere []string `json:"elsewhere,omitempty"` // autres profils qui l'activent
 	Size      int64    `json:"size"`
+	Group     string   `json:"group,omitempty"` // dossier où il est rangé
+	Note      string   `json:"note,omitempty"`  // mot du joueur
+	Before    bool     `json:"before"`          // pas changé depuis la mise à jour du jeu
+
+	times map[string]time.Time
 
 	pos   int // place dans la liste du jeu
 	dir   string
@@ -84,6 +90,13 @@ type State struct {
 	Profiles  []Card  `json:"profiles"`
 	HideOff   bool    `json:"hideOff"`   // la liste ne montre pas les mods désactivés
 	HidePlain bool    `json:"hidePlain"` // ni ceux sans réglage
+
+	Groups   []Group         `json:"groups"`
+	Guesses  []Guess         `json:"guesses,omitempty"` // dossiers proposés
+	Sort     string          `json:"sort"`              // "", on ou off : rangement automatique
+	Shut     map[string]bool `json:"shut"`              // parties de la liste repliées
+	Pins     []Pin           `json:"pins"`              // nil : raccourcis de départ
+	GameDate string          `json:"gameDate"`
 
 	params map[string]*Param
 }
@@ -141,7 +154,7 @@ func (a *App) scan() *State {
 		if !e.IsDir() || strings.EqualFold(e.Name(), "EXPORTED") {
 			continue
 		}
-		m := &Mod{ID: sum([]byte(e.Name()))[:12], Folder: e.Name(), dir: filepath.Join(a.modsDir(), e.Name()), Params: []*Param{}}
+		m := &Mod{ID: sum([]byte(e.Name()))[:12], Folder: e.Name(), dir: filepath.Join(a.modsDir(), e.Name()), times: map[string]time.Time{}, Params: []*Param{}}
 		in, ok := reg[strings.ToUpper(e.Name())]
 		m.Listed, m.Enabled, m.Order, m.pos = ok, in.on || !ok, in.order, in.pos
 		m.Tool = strings.Contains(strings.ToUpper(e.Name()), "AMUMSS_E")
@@ -163,7 +176,7 @@ func (a *App) scan() *State {
 	a.compare(s.Mods)
 	for _, m := range s.Mods {
 		for i, p := range m.Params {
-			p.ID = fmt.Sprintf("%s-%d", m.ID, i)
+			p.ID, p.Key = fmt.Sprintf("%s-%d", m.ID, i), p.key
 			s.params[p.ID] = p
 		}
 		m.Gift = m.Folder == giftFolder
@@ -175,6 +188,9 @@ func (a *App) scan() *State {
 		m.Score, m.Infos, m.Todo = m.score(), m.infos != "", len(m.todo())
 	}
 	sort.SliceStable(s.Mods, func(i, j int) bool { return strings.ToLower(s.Mods[i].Name) < strings.ToLower(s.Mods[j].Name) })
+	a.arrange(s)
+	a.recall(s.Mods)
+	a.unchanged(s)
 	a.saveState()
 	return s
 }
@@ -256,6 +272,7 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		st, err := d.Info()
 		if err == nil {
 			m.Size += st.Size()
+			m.times[p] = st.ModTime()
 		}
 		if to, whole, ok := asGameFile(rel); ok {
 			if err == nil {

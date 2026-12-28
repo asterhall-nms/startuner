@@ -4,16 +4,26 @@
 
 ### English
 
-- Clean up your mods: delete the one you are looking at, or all the ones that are off, from a list where you choose. They go to the Windows Recycle Bin, so you can change your mind. A mod that is on in another profile is pointed out and left unticked.
+- Sort your mods into folders, with the name, icon and colour you like. Drag a mod onto a folder, or right-click it. Startuner can also suggest folders by recognising what your mods are for. It sorts nothing without your agreement, and what you move stays where you put it.
+- Turn a whole folder on or off in one click.
+- The home page has your own shortcuts: a mod, a single setting, a page, a profile or an action. Rename them, change their look and drag them into the order you want.
+- "Updates" and "Settings" are now buttons at the top right. The list is tighter, every part of it can be folded, and Startuner remembers which ones.
+- Add a personal note to a mod. The search finds it too.
+- After a game update, the Help page lists the mods that haven't changed since. That doesn't mean they are broken: they are just the first ones to check if something goes wrong.
+- Clean up your mods: delete the one you are looking at, or all the ones that are off, from a list where you choose. They go to the Windows Recycle Bin, and the Backups page puts them back until it is emptied. A mod that is on in another profile is pointed out and left unticked.
 - A new button next to the search box hides mods that are off, or mods with no settings. You can also hide a mod on the current profile only. Hiding changes nothing in the game, and the list always tells you how many mods are hidden.
-- Right-click a mod in the list to open its folder, hide it or delete it.
 - Our own mods now stand out at the top of the list, under "Asterhall mods". Right below, "Made for Startuner" gathers all the mods whose author wrote something for the tool, with or without settings.
 
 ### Français
 
-- Fais le ménage dans tes mods : supprime celui que tu regardes, ou tous ceux qui sont désactivés, à partir d'une liste où tu choisis. Ils partent à la Corbeille de Windows, tu peux donc changer d'avis. Un mod activé dans un autre profil est signalé et n'est pas coché.
+- Range tes mods dans des dossiers, avec le nom, l'icône et la couleur de ton choix. Glisse un mod sur un dossier, ou fais un clic droit dessus. Startuner peut aussi te proposer des dossiers en reconnaissant à quoi servent tes mods. Il ne range rien sans ton accord, et ce que tu déplaces reste où tu l'as mis.
+- Active ou désactive tout un dossier d'un clic.
+- L'accueil a tes propres raccourcis : un mod, un réglage précis, une page, un profil ou une action. Renomme-les, change leur allure et glisse-les dans l'ordre que tu veux.
+- « Mises à jour » et « Paramètres » sont maintenant des boutons en haut à droite. La liste est plus serrée, chaque partie se replie, et Startuner retient lesquelles.
+- Ajoute une note personnelle à un mod. La recherche la retrouve aussi.
+- Après une mise à jour du jeu, la page Aide liste les mods qui n'ont pas changé depuis. Cela ne veut pas dire qu'ils sont cassés : ce sont juste les premiers à vérifier si quelque chose cloche.
+- Fais le ménage dans tes mods : supprime celui que tu regardes, ou tous ceux qui sont désactivés, à partir d'une liste où tu choisis. Ils partent à la Corbeille de Windows, et la page Copies de sécurité les remet en place tant qu'elle n'est pas vidée. Un mod activé dans un autre profil est signalé et n'est pas coché.
 - Un nouveau bouton à côté de la recherche masque les mods désactivés, ou ceux sans réglage. Tu peux aussi masquer un mod sur le profil actuel seulement. Masquer ne change rien dans le jeu, et la liste dit toujours combien de mods sont masqués.
-- Un clic droit sur un mod de la liste permet d'ouvrir son dossier, de le masquer ou de le supprimer.
 - Nos propres mods ressortent maintenant en haut de la liste, sous « Mods Asterhall ». Juste en dessous, « Conçus pour Startuner » réunit tous les mods dont l'auteur a écrit quelque chose pour l'outil, avec ou sans réglages.
 
 ## 1.14.0

@@ -17,6 +17,7 @@ import (
 // Param est un réglage affiché. Les champs non exportés servent à l'écriture.
 type Param struct {
 	ID       string   `json:"id"`
+	Key      string   `json:"key"` // stable d'une ouverture à l'autre, contrairement à ID
 	Name     string   `json:"name"`
 	Label    string   `json:"label"`
 	Value    string   `json:"value"`

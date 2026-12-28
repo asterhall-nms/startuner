@@ -78,6 +78,8 @@ func main() {
 		})
 	}
 	static("/app.css", "app.css", "text/css; charset=utf-8")
+	static("/dossiers.js", "dossiers.js", "text/javascript; charset=utf-8")
+	static("/icones.js", "icones.js", "text/javascript; charset=utf-8")
 	static("/lenis.js", "lenis.min.js", "text/javascript; charset=utf-8")
 	static("/app.js", "app.js", "text/javascript; charset=utf-8")
 	static("/display.woff2", "red-hat-display-latin-wght-normal.woff2", "font/woff2")
@@ -127,6 +129,8 @@ func main() {
 		Enabled          bool
 		Folders          []string
 		Name, Color      string
+		Op, Mod, Icon    string
+		Pins             []Pin
 	}
 	network := map[string]bool{"version": true, "update": true, "texts": true} // sans verrou
 	api := func(name string, fn func(q req) (any, error)) {
@@ -207,11 +211,32 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "folded": a.cfg.Folded, "plain": a.cfg.PlainCursor, "version": version})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "plain": a.cfg.PlainCursor, "version": version})
 	})
-	api("fold", func(q req) (any, error) {
-		a.cfg.Folded = q.Enabled
-		return map[string]any{}, a.saveCfg()
+	api("fold", func(q req) (any, error) { return map[string]any{}, a.shut(q.Name, q.Enabled) })
+	api("group", func(q req) (any, error) {
+		switch q.Op {
+		case "set":
+			return ok(a.setGroup(q.ID, Group{Name: q.Name, Icon: q.Icon, Color: q.Color}, q.Mod), nil)
+		case "drop":
+			return ok(a.dropGroup(q.ID), nil)
+		case "order":
+			return ok(a.orderGroups(q.Folders), nil)
+		case "place":
+			return ok(a.place(q.Mod, q.ID), nil)
+		case "toggle":
+			return ok(a.toggleGroup(q.ID, q.Enabled), nil)
+		case "auto":
+			return ok(a.autoSort(q.Enabled), nil)
+		}
+		return nil, errChanged()
+	})
+	api("note", func(q req) (any, error) { return ok(a.note(q.ID, q.Name), nil) })
+	api("pins", func(q req) (any, error) { return ok(a.setPins(q.Pins), nil) })
+	api("bin", func(q req) (any, error) { return binned(a.modsDir()), nil })
+	api("unbin", func(q req) (any, error) {
+		name, err := a.unbin(q.ID)
+		return ok(err, map[string]any{"name": name})
 	})
 	api("hide", func(q req) (any, error) { return ok(a.hide(q.ID, q.Enabled), nil) })
 	api("filter", func(q req) (any, error) {

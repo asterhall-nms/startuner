@@ -33,6 +33,19 @@ func openTrash() error         { return nil }
 func trash(p string) error {
 	return os.Rename(p, filepath.Join(os.Getenv("NMSC_TRASH"), filepath.Base(p)))
 }
+
+// binned et unbin imitent la lecture de la Corbeille.
+func binned(mods string) []Binned {
+	r := []Binned{}
+	es, _ := os.ReadDir(os.Getenv("NMSC_TRASH"))
+	for _, e := range es {
+		if st, err := e.Info(); err == nil && e.IsDir() {
+			r = append(r, Binned{e.Name(), e.Name(), st.ModTime().Format("2006-01-02T15:04:05Z07:00"), 0, filepath.Join(os.Getenv("NMSC_TRASH"), e.Name()), ""})
+		}
+	}
+	return r
+}
+
 func openText(p string) error { return openURL(p) }
 func openURL(u string) error  { return os.WriteFile("/tmp/t/url", []byte(u), 0o644) }
 func buildCmd(dir string, opts []string) *exec.Cmd {

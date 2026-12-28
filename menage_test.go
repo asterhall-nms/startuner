@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 )
 
 func menageGame(t *testing.T) *App {
@@ -82,8 +83,7 @@ func TestHide(t *testing.T) {
 
 // Sous Windows, ce test se sert de la vraie Corbeille.
 func TestRemove(t *testing.T) {
-	bin := t.TempDir()
-	t.Setenv("NMSC_TRASH", bin)
+	t.Setenv("NMSC_TRASH", t.TempDir())
 	a := menageGame(t)
 	id := func(f string) string { return mod(t, a, f).ID }
 	a.toggle(id("A"), false)
@@ -102,9 +102,33 @@ func TestRemove(t *testing.T) {
 	if b, _ := os.ReadFile(filepath.Join(a.modsDir(), "B", "GLOBALS", "GCX.GLOBAL.EXML")); string(b) != jet {
 		t.Fatal("B a été touché")
 	}
-	checkTrash(t, bin, filepath.Join(a.modsDir(), "A"))
-	// Réinstallé, il se voit de nouveau.
-	addMod(t, a, "A", map[string]string{"GLOBALS/GCX.GLOBAL.EXML": jet})
+	l := binned(a.modsDir())
+	i := slices.IndexFunc(l, func(x Binned) bool { return x.Name == "A" })
+	if len(l) != 2 || i < 0 {
+		t.Fatalf("%+v", l)
+	}
+	if w, err := time.Parse(time.RFC3339, l[i].When); err != nil || time.Since(w).Abs() > time.Hour {
+		t.Fatal(l[i].When)
+	}
+	// Une place déjà reprise n'est jamais écrasée.
+	addMod(t, a, "A", map[string]string{"X.TXT": "neuf"})
+	if _, err := a.unbin(l[i].ID); err == nil {
+		t.Fatal("écrasé")
+	}
+	os.RemoveAll(filepath.Join(a.modsDir(), "A"))
+	if n, err := a.unbin(l[i].ID); err != nil || n != "A" {
+		t.Fatal(n, err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(a.modsDir(), "A", "GLOBALS", "GCX.GLOBAL.EXML")); string(b) != jet || len(binned(a.modsDir())) != 1 {
+		t.Fatal("mal remis")
+	}
+	if _, err := a.unbin(l[i].ID); err == nil {
+		t.Fatal("remis deux fois")
+	}
+	if m := mod(t, a, "A"); m.Enabled || !m.Listed {
+		t.Fatalf("%+v", m)
+	}
+	// Remis en place, il se voit de nouveau.
 	if mod(t, a, "A").Hidden {
 		t.Fatal("encore masqué")
 	}

@@ -6,9 +6,11 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -205,6 +207,40 @@ func trash(p string) error {
 		return syscall.Errno(r)
 	}
 	return nil
+}
+
+// binned liste les mods de ce jeu qui sont dans la Corbeille, les plus récents d'abord.
+func binned(mods string) []Binned {
+	r := []Binned{}
+	home, err := os.Stat(mods)
+	if err != nil {
+		return r
+	}
+	// Chaque compte a son dossier ; ceux des autres ne se lisent pas.
+	dirs, _ := os.ReadDir(filepath.VolumeName(mods) + `\$Recycle.Bin`)
+	for _, d := range dirs {
+		in := filepath.Join(filepath.VolumeName(mods)+`\$Recycle.Bin`, d.Name())
+		es, _ := os.ReadDir(in)
+		for _, e := range es {
+			tail, ok := strings.CutPrefix(e.Name(), "$I")
+			if !ok || e.IsDir() {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(in, e.Name()))
+			if err != nil {
+				continue
+			}
+			was, size, when, ok := readCard(b)
+			at := filepath.Join(in, "$R"+tail)
+			if st, err := os.Stat(filepath.Dir(was)); !ok || err != nil || !os.SameFile(st, home) || !isDir(at) {
+				continue
+			}
+			ft := syscall.Filetime{LowDateTime: uint32(when), HighDateTime: uint32(when >> 32)}
+			r = append(r, Binned{tail, filepath.Base(was), time.Unix(0, ft.Nanoseconds()).Format(time.RFC3339), size, at, filepath.Join(in, e.Name())})
+		}
+	}
+	sort.Slice(r, func(i, j int) bool { return r[i].When > r[j].When })
+	return r
 }
 
 // openText ouvre toujours le Bloc-notes : le fichier vient d'un mod, on ne lance rien d'autre.
