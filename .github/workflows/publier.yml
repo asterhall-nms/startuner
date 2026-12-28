@@ -30,6 +30,7 @@ jobs:
     needs: tester
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: { contents: write, id-token: write, attestations: write }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -50,5 +51,12 @@ jobs:
           GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" -o brut.exe .
           npm ci --prefix build
           node build/ressources.mjs brut.exe Startuner.exe "$v"
+      # Preuve d'origine : relie le fichier publié à ce dépôt et à ce commit.
+      - if: steps.v.outputs.faire == 'oui'
+        uses: actions/attest@v4
+        with: { subject-path: Startuner.exe }
+      - if: steps.v.outputs.faire == 'oui'
+        run: |
+          v='${{ steps.v.outputs.v }}'
           awk -v h="## $v" '$0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
           gh release create "v$v" Startuner.exe --title "Version $v" --notes-file notes.txt

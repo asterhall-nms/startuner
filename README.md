@@ -50,6 +50,18 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 - **Nothing about you is sent anywhere.** It only goes online to check GitHub for updates and new explanations.
 - **To remove it**, delete the file. Its backups are in `%LOCALAPPDATA%\NMSModConfig`, which you can delete too.
 
+## Check your download
+
+Versions published after 1.16.0 carry a **GitHub attestation**. It is a proof of origin: it shows that GitHub built the file from the code on this page, and that nobody has changed it since. It doesn't say the program is free of flaws or danger: to judge that, the code is here for anyone to read.
+
+This is optional. To check, install [GitHub CLI](https://cli.github.com), a free tool from GitHub, and sign in with `gh auth login`. Then open a terminal in your download folder and type:
+
+```
+gh attestation verify Startuner.exe --repo clement669/nms-mod-config-menu
+```
+
+If the file is the original one, the command shows `Verification succeeded!`. All attestations are also [listed on GitHub](https://github.com/clement669/nms-mod-config-menu/attestations).
+
 ## Help explain a mod
 
 [![Document a mod](https://img.shields.io/badge/Document_a_mod-1d7f78?style=for-the-badge)](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
