@@ -1,5 +1,21 @@
 # Nouveautés
 
+## 1.15.0
+
+### English
+
+- Clean up your mods: delete the one you are looking at, or all the ones that are off, from a list where you choose. They go to the Windows Recycle Bin, so you can change your mind. A mod that is on in another profile is pointed out and left unticked.
+- A new button next to the search box hides mods that are off, or mods with no settings. You can also hide a mod on the current profile only. Hiding changes nothing in the game, and the list always tells you how many mods are hidden.
+- Right-click a mod in the list to open its folder, hide it or delete it.
+- Our own mods now stand out at the top of the list, under "Asterhall mods". Right below, "Made for Startuner" gathers all the mods whose author wrote something for the tool, with or without settings.
+
+### Français
+
+- Fais le ménage dans tes mods : supprime celui que tu regardes, ou tous ceux qui sont désactivés, à partir d'une liste où tu choisis. Ils partent à la Corbeille de Windows, tu peux donc changer d'avis. Un mod activé dans un autre profil est signalé et n'est pas coché.
+- Un nouveau bouton à côté de la recherche masque les mods désactivés, ou ceux sans réglage. Tu peux aussi masquer un mod sur le profil actuel seulement. Masquer ne change rien dans le jeu, et la liste dit toujours combien de mods sont masqués.
+- Un clic droit sur un mod de la liste permet d'ouvrir son dossier, de le masquer ou de le supprimer.
+- Nos propres mods ressortent maintenant en haut de la liste, sous « Mods Asterhall ». Juste en dessous, « Conçus pour Startuner » réunit tous les mods dont l'auteur a écrit quelque chose pour l'outil, avec ou sans réglages.
+
 ## 1.14.0
 
 ### English

@@ -51,25 +51,33 @@ function toast(msg,o={}){
   $('#toast').style.left=$('#prof').getBoundingClientRect().right+12+'px';$('#toast').replaceChildren(d);clearTimeout(toast.t);toast.t=setTimeout(()=>{d.classList.add('bye');setTimeout(()=>d.remove(),calm?0:180)},o.act||o.err?12000:4500);
 }
 
+const has=m=>m.params.some(p=>!p.advanced);
+// Un mod qui parle à l'outil reste visible même sans réglage : replié, il semblait ne pas être reconnu.
+const known=m=>m.rich&&!m.empty;
+const plain=m=>!m.tool&&!m.house&&!has(m)&&!known(m);
+const idle=m=>!m.tool&&(!m.enabled||m.empty);
+// Le mod ouvert et ceux qu'on est en train de régler restent dans la liste, quels que soient les filtres.
+const seen=m=>view==='mod'&&!q&&cur===m.id||m.params.some(p=>edits.has(p.id))||!(m.hidden||S.hideOff&&idle(m)||S.hidePlain&&plain(m));
 function sidebar(){
-  const has=m=>m.params.some(p=>!p.advanced);
-  // Un mod qui parle à l'outil reste visible même sans réglage : replié, il semblait ne pas être reconnu.
-  const known=m=>m.rich&&!m.empty;
-  const cat=[[t('cat_set'),m=>!m.tool&&has(m)],[t('cat_known'),m=>!m.tool&&!has(m)&&known(m)],[t('cat_none'),m=>!m.tool&&!has(m)&&!known(m),true],[t('cat_tools'),m=>m.tool]];
+  const cat=[[t('cat_house'),m=>!m.tool&&m.house,'house'],[t('cat_known'),m=>!m.tool&&!m.house&&known(m)],[t('cat_set'),m=>!m.tool&&!m.house&&!known(m)&&has(m)],[t('cat_none'),plain,'folds'],[t('cat_tools'),m=>m.tool]];
+  const list=S.mods.filter(seen),away=S.mods.length-list.length;
   const top=$('#list').scrollTop,item=m=>{
     const n=m.params.filter(p=>edits.has(p.id)).length;
-    return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)}},
+    return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),'data-m':m.id,'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)},oncontextmenu:e=>{e.preventDefault();modMenu(m,e)}},
       el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):m.empty?el('small',{},t('s_empty')):null)};
   const home=el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{},t('hm_nav')));
   const again=el('button',{class:'mod home again',title:t('rf_tip'),onclick:refresh},svgIcon('M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.5'),el('span',{},t('rf_btn')));
-  $('#mods').replaceChildren(home,again,...cat.flatMap(([h,f,folds])=>{
-    const l=S.mods.filter(f);if(!l.length)return[];
-    if(!folds)return[el('h2',{},h),...l.map(item)];
+  $('#mods').replaceChildren(home,again,...cat.flatMap(([h,f,kind])=>{
+    const l=list.filter(f);if(!l.length)return[];
+    if(kind==='house')return[el('section',{class:'house'},el('h2',{title:t('house_tip')},el('img',{src:'/asterhall.svg',alt:'',draggable:'false'}),h),...l.map(item))];
+    if(kind!=='folds')return[el('h2',{},h),...l.map(item)];
     const box=el('div',{class:'fold'+(folded?' shut':''),id:'nocfg'},el('div',{},l.map(item)));box.inert=folded;
     const b=el('button',{'aria-expanded':String(!folded),'aria-controls':'nocfg',onclick:()=>{
       folded=!folded;b.setAttribute('aria-expanded',String(!folded));box.classList.toggle('shut',folded);box.inert=folded;api('fold',{enabled:folded})}},h,el('small',{},l.length.toLocaleString(LANG)));
     return[el('h2',{class:'folds'},b),box]}),
-    ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]));
+    ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]),
+    ...(away?[el('button',{class:'away','aria-haspopup':'menu',onclick:e=>filterMenu(e.currentTarget)},tn('ft_away',away))]:[]));
+  $('#filter').classList.toggle('on',S.hideOff||S.hidePlain||S.mods.some(m=>m.hidden));
   jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.textContent=tn('cf_nav',n)}
   document.querySelectorAll('.foot [data-view]').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
 }
@@ -91,7 +99,7 @@ let pillY=null;
 function pill(){
   const b=$('.mod[aria-current=true]');if(!b){pillY=null;return}
   const y=b.offsetTop,p=el('span',{class:'pill','aria-hidden':'true'});
-  p.style.top=y+'px';p.style.height=b.offsetHeight+'px';$('#mods').prepend(p);
+  p.style.top=y+'px';p.style.height=b.offsetHeight+'px';p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px';$('#mods').prepend(p);
   if(pillY!=null&&pillY!==y&&!calm)p.animate([{transform:`translateY(${pillY-y}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
   pillY=y;
 }
@@ -265,9 +273,10 @@ function modPage(m){
     toast(t(alone?'fi_on':'fi_on2',{m:m.name}),{act:alone?[t('fi_undo'),()=>unplace(m)]:[t('fi_see'),()=>show('conflicts')]})}});
   sw.checked=m.enabled&&!m.empty;
   const P=m.params.filter(p=>adv||!p.advanced||edits.has(p.id)),ex=P.filter(p=>p.source==='exml'),lu=P.filter(p=>p.source==='lua'),hid=m.params.filter(p=>p.advanced).length;
-  const out=[el('div',{class:'head'},el('div',{},el('div',{class:'title'},el('h1',{},m.name),m.score&&bolt(m)),el('p',{class:'lead'},m.desc||t('no_desc')),m.author&&el('p',{class:'who'},t('by',{a:m.author}))),
+  const out=[el('div',{class:'head'},el('div',{},el('div',{class:'title'},el('h1',{},m.name),m.score&&bolt(m)),el('p',{class:'lead'},m.desc||t('no_desc')),(m.house||m.author)&&el('p',{class:'who'},m.house&&el('span',{class:'ours',title:t('house_tip')},el('img',{src:'/asterhall.svg',alt:''}),t('house_one')),m.author&&t('by',{a:m.author}))),
       el('div',{class:'state'},!m.tool&&!(m.gift&&!m.nexus)&&el('button',{class:'plain nx',onclick:()=>api('web',{id:m.id})},t(m.nexus?'nexus':'nexus_find')),el('span',{},t(m.empty?'s_empty':m.enabled?'s_on':'s_off')),el('span',{class:'sw'},sw,el('s')))),
-    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,can&&!m.tool&&!leading(m)&&!(m.asks&&!m.refused)&&el('button',{class:'link',onclick:()=>firstBox(m)},t('fi_btn')),m.gift&&el('button',{class:'link',disabled:running,onclick:()=>gift('del')},t('gift_del')))];
+    el('div',{class:'links'},el('button',{class:'link',onclick:()=>api('open',{id:m.id})},t('open_folder')),m.params.length&&!m.rich?el('button',{class:'link',onclick:()=>api('web',{id:m.id,name:'document'})},t('suggest')):null,can&&!m.tool&&!leading(m)&&!(m.asks&&!m.refused)&&el('button',{class:'link',onclick:()=>firstBox(m)},t('fi_btn')),el('button',{class:'link',onclick:()=>hideMod(m,!m.hidden)},t(m.hidden?'ft_unhide':'ft_hide')),
+      !m.tool&&el('button',{class:'link',disabled:running||!!S.diag.phase,onclick:()=>m.gift?gift('del'):cleanBox(m)},t(m.gift?'gift_del':'dl_one')))];
   if(m.empty)out.push(note(t(m.vortex?'empty_vortex':'empty_dir')));
   else if(!m.listed)out.push(note(t('unseen')));
   const cl=clashes().filter(c=>c.mods.includes(m.id));
@@ -502,6 +511,7 @@ function homePage(all){
     el('dl',{class:'status'},
       line('hm_prof',[el('i',{'data-color':p.color}),p.name],link('hm_change',()=>menu(true))),
       line('hm_mods',t('hm_mods_v',{a:on.toLocaleString(LANG),b:mods.length.toLocaleString(LANG)}),link('mods_folder',()=>api('open',{id:'mods'}))),
+      S.mods.some(idle)?line('hm_idle',S.mods.filter(idle).length.toLocaleString(LANG),running||S.diag.phase?null:link('dl_sort',()=>cleanBox())):null,
       line('hm_clash',n?tn('cf_nav',n):t('hm_none'),n?link(n>1?'cf_check':'cf_see',()=>show('conflicts')):null),
       lead.length>1?line('fi_line',tn('fi_count',lead.length),link('fi_see',()=>show('conflicts'))):null,
       line('tool',ver?ver.latest.newer?t('upd_version',{v:ver.latest.version}):t('hm_ver',{v:ver.current}):t('upd_version',{v:VER}),ver&&ver.latest.newer?link('hm_upd',()=>show('update')):null)),
@@ -552,15 +562,63 @@ function paintProfile(){
   if(D.dataset.color!==p.color){const f=()=>{D.dataset.color=p.color};D.dataset.color&&!calm&&document.startViewTransition?document.startViewTransition(f):f()}
   $('#prof span').textContent=p.name;$('#prof').setAttribute('aria-label',t('pf_menu',{n:p.name}));
 }
+// Un seul menu à la fois : profils, affichage de la liste, ou clic droit sur un mod.
+let menuOf=null;
+function closeMenu(){if(menuOf){menuOf.setAttribute('aria-expanded','false');menuOf=null}$('#menu').hidden=true}
+function popup(b,items,o={}){
+  const M=$('#menu');closeMenu();menuOf=b;b.setAttribute('aria-expanded','true');M.hidden=false;M.replaceChildren(...items.filter(Boolean));
+  const r=b.getBoundingClientRect(),x=o.at?o.at.x:r.left,y=o.at?o.at.y:r.bottom+4;
+  M.style.left=Math.max(8,Math.min(x,innerWidth-M.offsetWidth-8))+'px';M.style.top=Math.max(8,Math.min(y,innerHeight-M.offsetHeight-8))+'px';
+  (M.querySelectorAll('button')[o.focus]||M.querySelector('[role=menuitemradio][aria-checked=true]')||M.querySelector('button')).focus();
+}
+const it=(txt,f,o={})=>el('button',{role:o.on==null?'menuitem':o.stay?'menuitemcheckbox':'menuitemradio','aria-checked':o.on==null?null:String(o.on),disabled:o.off,class:o.cls,onclick:()=>{o.stay||closeMenu();f()}},o.color?el('i',{'data-color':o.color}):null,el('span',{},txt),o.key?el('kbd',{},o.key):null);
+const sep=()=>el('div',{class:'sep'});
 function menu(open){
-  const M=$('#menu'),b=$('#prof');if(open===undefined)open=M.hidden;
-  b.setAttribute('aria-expanded',String(open));M.hidden=!open;if(!open)return;
-  const it=(txt,f,o={})=>el('button',{role:o.on==null?'menuitem':'menuitemradio','aria-checked':o.on==null?null:String(o.on),class:o.cls,onclick:()=>{menu(false);f()}},o.color?el('i',{'data-color':o.color}):null,el('span',{},txt),o.key?el('kbd',{},o.key):null);
-  M.replaceChildren(...S.profiles.map((p,i)=>it(p.name,()=>useProfile(p.id),{color:p.color,on:p.id===S.profile,key:i<9?'Ctrl '+(i+1):''})),
+  const b=$('#prof');if(open===undefined)open=menuOf!==b;if(!open)return closeMenu();
+  popup(b,[...S.profiles.map((p,i)=>it(p.name,()=>useProfile(p.id),{color:p.color,on:p.id===S.profile,key:i<9?'Ctrl '+(i+1):''})),
     el('div',{class:'sep'}),el('p',{},t('pf_new')),it(t('pf_from_cur'),()=>addProfile(false),{cls:'in'}),it(t('pf_from_def'),()=>addProfile(true),{cls:'in'}),
-    el('div',{class:'sep'}),it(t('pf_manage'),()=>{view='profiles';lensP=null;render();jump('#main',0);turn()}));
-  const r=b.getBoundingClientRect();M.style.left=r.left+'px';M.style.top=r.bottom+4+'px';
-  (M.querySelector('[aria-checked=true]')||M.firstChild).focus();
+    el('div',{class:'sep'}),it(t('pf_manage'),()=>{view='profiles';lensP=null;render();jump('#main',0);turn()})]);
+}
+// --- Affichage de la liste ---
+// Masquer ne change rien au jeu : le mod garde son état. Le menu reste ouvert pour en cocher plusieurs.
+function filterMenu(b,focus){
+  const flip=(name,on,i)=>async()=>{if(await api('filter',{name,enabled:on})){render(true);filterMenu(b.isConnected?b:$('#filter'),i)}};
+  const away=S.mods.filter(m=>m.hidden),off=S.mods.filter(idle).length;
+  popup(b,[el('p',{},t('ft_h')),it(t('ft_off'),flip('off',!S.hideOff,0),{on:S.hideOff,stay:true}),it(t('ft_plain'),flip('plain',!S.hidePlain,1),{on:S.hidePlain,stay:true}),
+    ...(away.length?[sep(),el('p',{},t('ft_mine')),...away.map(m=>it(m.name,()=>hideMod(m,false),{key:t('ft_show'),cls:'back'}))]:[]),
+    sep(),it(t('dl_all'),()=>cleanBox(),{off:!off||running||!!S.diag.phase,key:off?off.toLocaleString(LANG):''})],{focus});
+}
+async function hideMod(m,on){
+  if(!await api('hide',{id:m.id,enabled:on}))return;
+  if(on&&view==='mod'&&cur===m.id){view='home';lensP=null;render();jump('#main',0)}else render(true);
+  toast(t(on?'ft_hidden':'ft_shown',{m:m.name}),on?{act:[t('ft_show'),()=>hideMod(m,false)]}:{});
+}
+function modMenu(m,e){
+  const r=e.currentTarget.getBoundingClientRect(),at=e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:{x:r.left+30,y:r.bottom};
+  popup(e.currentTarget,[el('p',{},m.name),it(t('open_folder'),()=>api('open',{id:m.id})),it(t(m.hidden?'ft_unhide':'ft_hide'),()=>hideMod(m,!m.hidden)),
+    ...(m.tool?[]:[sep(),it(t(m.gift?'gift_del':'dl_one'),()=>m.gift?gift('del'):cleanBox(m),{off:running||!!S.diag.phase})])],{at});
+}
+// --- Supprimer : un mod, ou tous ceux qui ne servent pas ---
+const weight=n=>{const[u,d]=n>=1e9?['gigabyte',1e9]:n>=1e6?['megabyte',1e6]:['kilobyte',1e3];return new Intl.NumberFormat(LANG,{style:'unit',unit:u,maximumFractionDigits:n/d<10&&d>1e3?1:0}).format(n&&Math.max(1e3,n)/d)};
+function cleanBox(one){
+  const l=one?[one]:S.mods.filter(idle);if(!l.length)return toast(t('dl_none'));
+  // Un mod qui sert dans un autre profil n'est pas inactif : on le montre, sans le cocher.
+  const pick=new Set(l.filter(m=>one||!m.elsewhere).map(m=>m.id)),where=m=>m.elsewhere&&t('dl_else',{p:m.elsewhere.join(', ')});
+  const say=el('div',{}),ok=el('button',{class:'danger',onclick:async()=>{
+    ok.disabled=true;const r=await api('remove',{folders:[...pick]});d.close();if(!r)return;
+    const gone=r.gone||[],kept=r.kept||[];
+    if(view==='mod'&&!S.mods.some(m=>m.id===cur)){first();lensP=null;render();jump('#main',0)}else render(true);
+    if(kept.length)return toast((gone.length?tn('dl_done',gone.length,{m:gone[0]})+' ':'')+t('dl_kept',{m:kept.join(', ')}),{err:true});
+    toast(tn('dl_done',gone.length,{m:gone[0]}),{act:[t('dl_bin'),()=>api('open',{id:'trash'})]});
+  }});
+  const upd=()=>{const p=l.filter(m=>pick.has(m.id));ok.disabled=!p.length||running;ok.textContent=one?t('dl_one'):tn('dl_go',p.length);
+    say.replaceChildren(...[p.some(m=>m.vortex)&&el('div',{class:'fixes'},t(one?'dl_vortex1':'dl_vortex')),p.some(m=>m.script)&&el('p',{},t('dl_script',{m:p.filter(m=>m.script).map(m=>m.name).join(', ')}))].filter(Boolean))};
+  const d=el('dialog',{class:'scoreb','aria-labelledby':'dlh',onclick:e=>{if(e.target===d)d.close()},onclose:()=>d.remove()},
+    el('div',{class:'in'},el('h2',{id:'dlh'},one?t('dl_h1',{m:one.name}):t('dl_h')),el('p',{},t(one?'dl_p1':'dl_p')),one&&where(one)?el('p',{},el('b',{},where(one)+'.')):null,
+      one?null:el('div',{class:'rows built many'},l.map(m=>{const c=el('input',{type:'checkbox',onchange:()=>{c.checked?pick.add(m.id):pick.delete(m.id);upd()}});c.checked=pick.has(m.id);
+        return el('label',{class:'pick'},c,el('b',{},m.name,where(m)&&el('small',{},where(m))),el('span',{},[m.vortex&&'Vortex',m.empty?t('s_empty'):weight(m.size)].filter(Boolean).join(', ')))})),
+      say,el('div',{class:'acts'},ok,el('button',{class:'plain',onclick:()=>d.close()},t('dl_no')))));
+  upd();document.body.append(d);d.showModal();
 }
 async function useProfile(id){
   const p=S.profiles.find(x=>x.id===id);if(!p||id===S.profile)return;
@@ -667,12 +725,13 @@ $('#save').addEventListener('click',async()=>{
   r.build?toast(m+t('saved_build'),{act:[t('run_amumss'),build]}):toast(m+t('saved_next'),S.steam?{act:[t('play'),()=>api('play')]}:{});
 });
 $('#prof').addEventListener('click',()=>menu());
-document.addEventListener('mousedown',e=>{if(!e.target.closest('#menu,#prof'))menu(false)},true);
+$('#filter').addEventListener('click',e=>menuOf===e.currentTarget?closeMenu():S&&filterMenu(e.currentTarget));
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#menu,#prof,#filter'))closeMenu()},true);
 $('#menu').addEventListener('keydown',e=>{
-  const l=[...$('#menu').querySelectorAll('button')],i=l.indexOf(document.activeElement);
+  const l=[...$('#menu').querySelectorAll('button:not(:disabled)')],i=l.indexOf(document.activeElement);
   const to={ArrowDown:i+1,ArrowUp:i-1+l.length,Home:0,End:l.length-1}[e.key];
   if(to!=null){e.preventDefault();l[to%l.length].focus()}
-  if(e.key==='Escape'||e.key==='Tab'){menu(false);$('#prof').focus()}
+  if(e.key==='Escape'||e.key==='Tab'){const b=menuOf;closeMenu();(b?.isConnected?b:document.querySelector(`[data-m="${b?.dataset.m}"]`))?.focus()}
 });
 addEventListener('keydown',e=>{
   if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&S){
@@ -703,6 +762,7 @@ async function setLang(id){
   const r=await api('lang',id?{id}:{});if(!r)return false;
   U=r.ui;LANG=r.lang;VER=r.version;folded=r.folded;document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
+  $('#filter').replaceChildren(svgIcon('M3 5h14M6 10h8M8.5 15h3'));$('#filter').title=t('ft_h');$('#filter').setAttribute('aria-label',t('ft_h'));
   $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{},'Starwright',el('small',{},t('ed_nav'))));$('#saves').title=t('ed_tip');
   $('[data-view=history]').textContent=t('history');$('[data-view=paths]').textContent=t('tool');$('[data-view=help]').textContent=t('help_nav');
   for(const[i,k]of[['wmin','win_min'],['wmax','win_max'],['wclose','win_close']])name(i,k);

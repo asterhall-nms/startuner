@@ -4,7 +4,7 @@
 
 The tool already reads most mods as they are. If you want yours to have a page of its own, with your explanations, sliders and presets, write a few **keywords**. The game skips them, so your mod works the same without the tool.
 
-Nothing is required. Use the keywords you like, in the order you like.
+Nothing is required. Use the keywords you like, in the order you like. A single one is enough for your mod to be listed near the top, under "Made for Startuner".
 
 ## Where to write them
 

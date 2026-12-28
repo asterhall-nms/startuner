@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -173,6 +174,38 @@ func findAmumss() string {
 }
 
 func openFolder(p string) error { return exec.Command("explorer.exe", p).Start() }
+
+func openTrash() error { return exec.Command("explorer.exe", "shell:RecycleBinFolder").Start() }
+
+// trash envoie un dossier à la Corbeille. S'il ne peut pas y entrer (trop gros, disque sans
+// Corbeille), Windows demande avant d'effacer pour de bon.
+func trash(p string) error {
+	from, err := syscall.UTF16FromString(p)
+	if err != nil {
+		return err
+	}
+	from = append(from, 0) // la liste des chemins finit par deux zéros
+	op := struct {
+		hwnd     uintptr
+		fn       uint32
+		from, to *uint16
+		flags    uint16
+		aborted  int32
+		names    uintptr
+		title    *uint16
+	}{hwnd: window, fn: 3, from: &from[0], flags: 0x40 | 0x10 | 0x4000 | 0x400 | 0x4} // FO_DELETE ; ALLOWUNDO, NOCONFIRMATION, WANTNUKEWARNING, NOERRORUI, SILENT
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	ole := syscall.NewLazyDLL("ole32.dll")
+	if r, _, _ := ole.NewProc("CoInitializeEx").Call(0, 2); int32(r) >= 0 {
+		defer ole.NewProc("CoUninitialize").Call()
+	}
+	r, _, _ := syscall.NewLazyDLL("shell32.dll").NewProc("SHFileOperationW").Call(uintptr(unsafe.Pointer(&op)))
+	if r != 0 || op.aborted != 0 {
+		return syscall.Errno(r)
+	}
+	return nil
+}
 
 // openText ouvre toujours le Bloc-notes : le fichier vient d'un mod, on ne lance rien d'autre.
 func openText(p string) error { return exec.Command("notepad.exe", p).Start() }

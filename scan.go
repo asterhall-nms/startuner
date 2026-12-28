@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -46,6 +47,11 @@ type Mod struct {
 	Undo    bool     `json:"undo"`            // placé par l'outil, on peut revenir en arrière
 	Refused bool     `json:"refused"`         // le joueur ne veut pas suivre la demande
 
+	House     bool     `json:"house"`               // un de nos mods, montré sous Asterhall
+	Hidden    bool     `json:"hidden"`              // retiré de la liste sur ce profil
+	Elsewhere []string `json:"elsewhere,omitempty"` // autres profils qui l'activent
+	Size      int64    `json:"size"`
+
 	pos   int // place dans la liste du jeu
 	dir   string
 	files []modFile // ce que le mod change dans le jeu
@@ -76,6 +82,8 @@ type State struct {
 	Clashes   []Clash `json:"clashes"`
 	Profile   string  `json:"profile"`
 	Profiles  []Card  `json:"profiles"`
+	HideOff   bool    `json:"hideOff"`   // la liste ne montre pas les mods désactivés
+	HidePlain bool    `json:"hidePlain"` // ni ceux sans réglage
 
 	params map[string]*Param
 }
@@ -90,6 +98,11 @@ var entryRe = regexp.MustCompile(`(?s)<Property name="Data" value="GcModSettings
 func (a *App) scan() *State {
 	s := &State{Steam: strings.Contains(strings.ToLower(filepath.ToSlash(a.cfg.Game)), "/steamapps/"), Game: a.cfg.Game, Amumss: a.cfg.Amumss, Mods: []*Mod{}, params: map[string]*Param{}, Running: gameRunning()}
 	s.Diag, s.Profile = a.diag, a.prof.Active
+	s.HideOff, s.HidePlain = a.cfg.HideOff, a.cfg.HidePlain
+	hide := map[string]bool{}
+	if p := a.profile(a.prof.Active); p != nil {
+		hide = p.Hide
+	}
 	for _, p := range a.prof.List {
 		s.Profiles = append(s.Profiles, Card{p.ID, p.Name, p.Color})
 	}
@@ -154,6 +167,8 @@ func (a *App) scan() *State {
 			s.params[p.ID] = p
 		}
 		m.Gift = m.Folder == giftFolder
+		m.House = slices.ContainsFunc(a.house, func(f string) bool { return strings.EqualFold(f, m.Folder) })
+		m.Hidden, m.Elsewhere = hide[m.Folder], a.elsewhere(m.Folder)
 		if m.file != nil {
 			a.presets(m, m.file)
 		}
@@ -238,8 +253,12 @@ func (a *App) readMod(m *Mod, scripts map[string]string) {
 		}
 		m.Files++
 		rel, _ := filepath.Rel(m.dir, p)
+		st, err := d.Info()
+		if err == nil {
+			m.Size += st.Size()
+		}
 		if to, whole, ok := asGameFile(rel); ok {
-			if st, err := d.Info(); err == nil {
+			if err == nil {
 				if strings.HasSuffix(to, ".SCENE") {
 					m.Models++
 				}

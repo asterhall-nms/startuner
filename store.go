@@ -19,6 +19,7 @@ type App struct {
 	cfg  struct {
 		Game, Amumss, Lang string
 		Folded             bool // liste des mods sans réglage repliée
+		HideOff, HidePlain bool // filtres de la liste
 		PlainCursor        bool // pointeur de Windows
 		GameStamp          string
 		Theme              string // "", light ou dark
@@ -30,6 +31,7 @@ type App struct {
 	prof      Profiles
 	diag      Diag
 	nexus     map[string]int
+	house     []string // dossiers de nos mods
 	docs      map[string]ModDoc
 	origin    map[string]decompiled
 	clash     clashCache

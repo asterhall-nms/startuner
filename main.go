@@ -86,6 +86,7 @@ func main() {
 		static("/"+n+".svg", n+".svg", "image/svg+xml")
 	}
 	static("/icon.svg", "icon.svg", "image/svg+xml")
+	static("/asterhall.svg", "asterhall.svg", "image/svg+xml")
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" || r.URL.Query().Get("t") != tok {
 			http.NotFound(w, r)
@@ -212,6 +213,20 @@ func main() {
 		a.cfg.Folded = q.Enabled
 		return map[string]any{}, a.saveCfg()
 	})
+	api("hide", func(q req) (any, error) { return ok(a.hide(q.ID, q.Enabled), nil) })
+	api("filter", func(q req) (any, error) {
+		switch q.Name {
+		case "off":
+			a.cfg.HideOff = q.Enabled
+		case "plain":
+			a.cfg.HidePlain = q.Enabled
+		}
+		return ok(a.saveCfg(), nil)
+	})
+	api("remove", func(q req) (any, error) {
+		gone, kept, err := a.remove(q.Folders)
+		return ok(err, map[string]any{"gone": gone, "kept": kept})
+	})
 	api("theme", func(q req) (any, error) {
 		if a.cfg.Theme = ""; q.Name == "light" || q.Name == "dark" {
 			a.cfg.Theme = q.Name
@@ -323,6 +338,8 @@ func main() {
 			os.MkdirAll(d, 0o755)
 		case "amumss":
 			d = a.cfg.Amumss
+		case "trash":
+			return map[string]any{}, openTrash()
 		default:
 			if a.cur != nil {
 				for _, m := range a.cur.Mods {

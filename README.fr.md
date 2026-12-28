@@ -20,6 +20,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 - **Il trouve le fauteur de troubles.** Si le jeu plante, la page Aide cherche avec toi le mod en cause.
 - **Il a des préréglages et des curseurs** pour les mods qui les prévoient. Un petit mod est offert avec : **No Man's Bill** règle ce que chaque élément de ta base consomme.
 - **Il active ou désactive un mod** d'un clic, sans rien supprimer.
+- **Il fait le ménage** quand tu le demandes : les mods dont tu ne veux plus partent à la Corbeille de Windows. Tu peux aussi seulement les masquer dans la liste.
 - **Il permet de revenir en arrière.** Chaque changement est précédé d'une copie, et s'annule depuis la page Copies de sécurité.
 - **Il conserve tes réglages** quand un mod est mis à jour. Si la mise à jour les efface, un clic suffit pour les remettre.
 - **Il démêle les conflits.** Il compare tes mods valeur par valeur, montre lequel l'emporte, et te laisse donner la priorité à un autre en un clic.
