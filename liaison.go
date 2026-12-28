@@ -2,7 +2,6 @@ package main
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -53,17 +52,9 @@ func (a *App) openEditor(dir string) (string, error) {
 	if time.Since(a.editorAt) < 8*time.Second { // il est en train de s'ouvrir
 		return "started", nil
 	}
-	c := exec.Command(exe)
-	c.Dir = filepath.Dir(exe)
-	for _, v := range os.Environ() { // nos variables de redémarrage ne le regardent pas
-		if !strings.HasPrefix(v, "NMSC_") {
-			c.Env = append(c.Env, v)
-		}
-	}
-	if err := c.Start(); err != nil {
-		return "", explain(err, filepath.Base(exe))
+	if err := startTool(exe); err != nil {
+		return "", err
 	}
 	a.editorAt = time.Now()
-	go c.Wait()
 	return "started", nil
 }

@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.16.0
+
+### English
+
+- If you use Asterhall, your avatar now appears at the top of the window and on the home page, which greets you by your nickname. Click the avatar at the top to open your profile. Without Asterhall, nothing changes.
+- On a wide screen, a long list of settings now fits on two columns, so you scroll less.
+- The "No Man's Sky is open" banner now has a "Got it" box. Tick it, and the banner turns into a small glass pill at the top of the window. Click the pill to read the explanation again or bring the banner back.
+
+### Français
+
+- Si tu utilises Asterhall, ton avatar apparaît maintenant en haut de la fenêtre et sur l'accueil, qui te salue par ton pseudo. Clique sur l'avatar du haut pour ouvrir ton profil. Sans Asterhall, rien ne change.
+- Sur un écran large, une longue liste de réglages tient maintenant sur deux colonnes, pour moins faire défiler la page.
+- Le bandeau « No Man's Sky est ouvert » a maintenant une case « J'ai compris ». Coche-la, et il se change en petite pastille de verre en haut de la fenêtre. Clique sur la pastille pour relire l'explication ou retrouver le bandeau.
+
 ## 1.15.0
 
 ### English

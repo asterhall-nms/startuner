@@ -101,6 +101,16 @@ func main() {
 		mu.Unlock()
 		w.Write(bytes.Replace(b, []byte("<html "), []byte(`<html data-theme="`+th+`" `), 1))
 	})
+	mux.HandleFunc("/avatar", func(w http.ResponseWriter, r *http.Request) {
+		b := readAvatar(linkDir())
+		if r.URL.Query().Get("t") != tok || b == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(b)
+	})
 	mux.HandleFunc("/live", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("t") != tok {
 			http.NotFound(w, r)
@@ -132,7 +142,7 @@ func main() {
 		Op, Mod, Icon    string
 		Pins             []Pin
 	}
-	network := map[string]bool{"version": true, "update": true, "texts": true} // sans verrou
+	network := map[string]bool{"version": true, "update": true, "texts": true, "player": true} // sans verrou
 	api := func(name string, fn func(q req) (any, error)) {
 		mux.HandleFunc("/api/"+name, func(w http.ResponseWriter, r *http.Request) {
 			if r.Method != "POST" || r.Header.Get("X-Token") != tok {
@@ -211,7 +221,7 @@ func main() {
 				return nil, explain(err, "config.json")
 			}
 		}
-		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "plain": a.cfg.PlainCursor, "version": version})
+		return ok(nil, map[string]any{"lang": a.lang, "langs": langNames(), "ui": texts.Load().UI, "plain": a.cfg.PlainCursor, "understood": a.cfg.GameNoted, "version": version})
 	})
 	api("fold", func(q req) (any, error) { return map[string]any{}, a.shut(q.Name, q.Enabled) })
 	api("group", func(q req) (any, error) {
@@ -260,6 +270,10 @@ func main() {
 	})
 	api("cursor", func(q req) (any, error) {
 		a.cfg.PlainCursor = !q.Enabled
+		return map[string]any{}, a.saveCfg()
+	})
+	api("understood", func(q req) (any, error) {
+		a.cfg.GameNoted = q.Enabled
 		return map[string]any{}, a.saveCfg()
 	})
 	api("profile", func(q req) (any, error) {
@@ -417,6 +431,13 @@ func main() {
 		s, err := a.openEditor(linkDir())
 		return map[string]any{"editor": s}, err
 	})
+	api("player", func(q req) (any, error) {
+		if q.Name == "open" {
+			ok, err := openPlayer(linkDir())
+			return map[string]any{"opened": ok}, err
+		}
+		return map[string]any{"player": readPlayer(linkDir())}, nil
+	})
 	api("play", func(q req) (any, error) { return map[string]any{}, openURL("steam://rungameid/275850") })
 
 	api("version", func(q req) (any, error) {
@@ -444,7 +465,7 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		mux.ServeHTTP(w, r)
