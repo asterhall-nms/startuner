@@ -15,7 +15,7 @@ import (
 )
 
 const version = "1.17.2"
-const repo = "asterhall-nms/nms-mod-config-menu"
+const repo = "asterhall-nms/startuner"
 
 // Les seules adresses de téléchargement acceptées : la première, et celles de l'organisation.
 var repos = []string{"clement669/nms-mod-config-menu", "asterhall-nms/nms-mod-config-menu", "asterhall-nms/startuner"}
