@@ -29,6 +29,7 @@ type App struct {
 		HideOff, HidePlain bool // filtres de la liste
 		PlainCursor        bool // pointeur de Windows
 		GameNoted          bool // « J'ai compris » : le jeu ouvert n'est plus signalé que par la pastille
+		NavSlim            bool // menu de gauche réduit à ses icônes
 		GameStamp          string
 		Theme              string // "", light ou dark
 		NoGift             bool

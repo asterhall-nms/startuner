@@ -1,4 +1,4 @@
-// Ajoute l'icône, la version et le manifeste à l'exécutable.
+// Ajoute l'icône, la version, l'auteur et le manifeste à l'exécutable.
 import * as R from 'resedit';
 import fs from 'fs';
 const [src, dst, version] = process.argv.slice(2);
@@ -10,7 +10,7 @@ const ico = R.Data.IconFile.from(fs.readFileSync(new URL('icone.ico', import.met
 R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, 1, 1033, ico.icons.map(i => i.data));
 const [a, b, c] = version.split('.').map(Number), v = R.Resource.VersionInfo.createEmpty();
 v.lang = 1033; v.setFileVersion(a, b, c, 0, 1033); v.setProductVersion(a, b, c, 0, 1033);
-v.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Startuner', ProductName: 'Startuner', OriginalFilename: 'Startuner.exe' });
+v.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'Startuner', ProductName: 'Startuner', CompanyName: 'Clément Gagnot', LegalCopyright: '© 2026 Clément Gagnot, PolyForm Noncommercial 1.0.0', OriginalFilename: 'Startuner.exe' });
 v.outputToResourceEntries(res.entries);
 const m = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo><application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings><dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware><dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness></windowsSettings></application></assembly>';
 res.entries.push({ type: 24, id: 1, lang: 1033, codepage: 1200, bin: new TextEncoder().encode(m).buffer });
