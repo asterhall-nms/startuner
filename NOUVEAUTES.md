@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.17.0
+
+### English
+
+- New license: you may now change Startuner and share it, as long as you credit its author and nobody sells it. For players, nothing changes: it stays free.
+- Each version now comes with a proof of origin from GitHub. It shows that the file was built from the public code and hasn't been changed since. The project page explains how to check it.
+- The file's properties in Windows now show its author and its license.
+
+### Français
+
+- Nouvelle licence : tu peux maintenant modifier Startuner et le partager, à condition de citer son auteur et que personne ne le vende. Pour les joueurs, rien ne change : il reste gratuit.
+- Chaque version est maintenant accompagnée d'une preuve d'origine de GitHub. Elle montre que le fichier vient bien du code public et n'a pas été modifié depuis. La page du projet explique comment la vérifier.
+- Les propriétés du fichier dans Windows indiquent maintenant son auteur et sa licence.
+
 ## 1.16.0
 
 ### English

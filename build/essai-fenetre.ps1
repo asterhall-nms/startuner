@@ -17,6 +17,8 @@ public static class W {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 }
 '@
+$i = (Get-Item $args[0]).VersionInfo; "auteur $($i.CompanyName) droits $($i.LegalCopyright)"
+if (!$i.CompanyName -or !$i.LegalCopyright) { throw 'auteur ou droits absents du fichier' }
 $g = "$env:TEMP\jeu"; $m = "$g\GAMEDATA\MODS\0-Ultra Base Building\GLOBALS"
 New-Item -ItemType Directory -Force $m, "$g\Binaries\SETTINGS", "$env:LOCALAPPDATA\NMSModConfig" | Out-Null
 '<Data template="cGcDebugOptions"><Property name="DisableBaseBuildingLimits" value="true" /><Property name="BaseDownloadTimeout" value="120.000000" /><Property name="DisableBasePowerRequirements" value="false" /></Data>' | Set-Content "$m\GCDEBUGOPTIONS.GLOBAL.EXML"

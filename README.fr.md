@@ -109,7 +109,7 @@ Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous le
 
 ## Licence
 
-© 2026 Clément Gagnot. Tu peux utiliser l'outil librement pour tout usage non commercial, selon la [licence PolyForm Strict 1.0.0](LICENSE.md). Tu veux réutiliser le code, le modifier ou le diffuser ailleurs ? [Demande-moi d'abord](https://github.com/clement669/nms-mod-config-menu/issues) : j'y suis ouvert, à condition d'être cité et que cela reste non commercial.
+© 2026 Clément Gagnot. Tu peux utiliser l'outil, le modifier et le partager librement pour tout usage non commercial, selon la [licence PolyForm Noncommercial 1.0.0](LICENSE.md). Si tu le partages, modifié ou non, joins cette licence et la ligne « Required Notice » qui l'accompagne : elle dit qui a fait l'outil. Personne ne peut le vendre. Une question ? [Écris-moi ici](https://github.com/clement669/nms-mod-config-menu/issues).
 
 ---
 

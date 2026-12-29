@@ -109,7 +109,7 @@ The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with e
 
 ## Licence
 
-© 2026 Clément Gagnot. You can use the tool freely for any noncommercial purpose, under the [PolyForm Strict License 1.0.0](LICENSE.md). Want to reuse the code, change it or share it elsewhere? [Ask me first](https://github.com/clement669/nms-mod-config-menu/issues): I'm open to it, as long as I'm credited and it stays noncommercial.
+© 2026 Clément Gagnot. You can use, change and share the tool freely for any noncommercial purpose, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). If you share it, changed or not, include that license and the "Required Notice" line that comes with it: it says who made the tool. Nobody may sell it. A question? [Write to me here](https://github.com/clement669/nms-mod-config-menu/issues).
 
 ---
 
