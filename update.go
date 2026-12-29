@@ -16,7 +16,10 @@ import (
 
 const version = "1.17.2"
 const repo = "asterhall-nms/nms-mod-config-menu"
-const repoOld = "clement669/nms-mod-config-menu" // sa première adresse, avant l'organisation
+
+// Les seules adresses de téléchargement acceptées : la première, et celles de l'organisation.
+var repos = []string{"clement669/nms-mod-config-menu", "asterhall-nms/nms-mod-config-menu", "asterhall-nms/startuner"}
+
 const maxExe = 60 << 20
 
 // Release décrit la dernière version publiée.
@@ -62,7 +65,12 @@ func get(url string, timeout time.Duration) (*http.Response, error) {
 
 // ours dit si un téléchargement vient bien de notre dépôt, à l'une de ses deux adresses.
 func ours(url string) bool {
-	return strings.HasPrefix(url, dlBase+"/"+repo+"/releases/download/") || strings.HasPrefix(url, dlBase+"/"+repoOld+"/releases/download/")
+	for _, r := range repos {
+		if strings.HasPrefix(url, dlBase+"/"+r+"/releases/download/") {
+			return true
+		}
+	}
+	return false
 }
 
 func latest() (*Release, error) {

@@ -7,9 +7,12 @@ import (
 	"testing"
 )
 
-// Le dépôt a deux adresses : la première, et celle de l'organisation. L'outil suit les redirections
-// de GitHub, et ne télécharge qu'à ces deux adresses.
+// Le dépôt a changé d'adresse, et peut-être de nom. L'outil suit les redirections
+// de GitHub, et ne télécharge qu'aux adresses connues.
 func TestMoved(t *testing.T) {
+	if !ours(dlBase + "/" + repo + "/releases/download/v1/x.exe") {
+		t.Fatal("l'adresse interrogée n'est pas acceptée")
+	}
 	var file string
 	mux := http.NewServeMux()
 	s := httptest.NewServer(mux)
@@ -27,6 +30,8 @@ func TestMoved(t *testing.T) {
 	for u, want := range map[string]bool{
 		"https://github.com/clement669/nms-mod-config-menu/releases/download/v99.0.0/Startuner.exe":           true,
 		"https://github.com/asterhall-nms/nms-mod-config-menu/releases/download/v99.0.0/Startuner.exe":        true,
+		"https://github.com/asterhall-nms/startuner/releases/download/v99.0.0/Startuner.exe":                  true,
+		"https://github.com/clement669/startuner/releases/download/v99.0.0/Startuner.exe":                     false,
 		"https://github.com/asterhall/nms-mod-config-menu/releases/download/v99.0.0/Startuner.exe":            false,
 		"https://github.com/asterhall-nms/autre/releases/download/v99.0.0/Startuner.exe":                      false,
 		"https://github.com/asterhall-nms/nms-mod-config-menu-2/releases/download/v99.0.0/Startuner.exe":      false,
