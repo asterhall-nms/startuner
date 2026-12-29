@@ -16,6 +16,7 @@ import (
 
 const version = "1.17.1"
 const repo = "clement669/nms-mod-config-menu"
+const repoNext = "asterhall-nms/nms-mod-config-menu" // sa prochaine adresse : GitHub y redirigera la première
 const maxExe = 60 << 20
 
 // Release décrit la dernière version publiée.
@@ -59,6 +60,11 @@ func get(url string, timeout time.Duration) (*http.Response, error) {
 	return r, nil
 }
 
+// ours dit si un téléchargement vient bien de notre dépôt, à l'une de ses deux adresses.
+func ours(url string) bool {
+	return strings.HasPrefix(url, dlBase+"/"+repo+"/releases/download/") || strings.HasPrefix(url, dlBase+"/"+repoNext+"/releases/download/")
+}
+
 func latest() (*Release, error) {
 	r, err := get(apiBase+"/repos/"+repo+"/releases/latest", 10*time.Second)
 	if err != nil {
@@ -85,7 +91,7 @@ func latest() (*Release, error) {
 	}
 	rel := &Release{Version: strings.TrimPrefix(j.TagName, "v"), Notes: j.Body}
 	for _, a := range j.Assets {
-		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && strings.HasPrefix(a.URL, dlBase+"/"+repo+"/releases/download/") {
+		if strings.HasSuffix(strings.ToLower(a.Name), ".exe") && ours(a.URL) {
 			rel.url, rel.digest, rel.size = a.URL, a.Digest, a.Size
 		}
 	}
