@@ -4,12 +4,16 @@
 
 ### English
 
+- The menu on the left can now shrink to its icons: click the small arrow on its edge, or press Ctrl B. The page takes the freed space, and Startuner remembers your choice.
+- When the menu is small, point at an icon to see what it is. Stay on a folder for a moment, or click it, and its mods appear in a glass panel.
 - New license: you may now change Startuner and share it, as long as you credit its author and nobody sells it. For players, nothing changes: it stays free.
 - Each version now comes with a proof of origin from GitHub. It shows that the file was built from the public code and hasn't been changed since. The project page explains how to check it.
 - The file's properties in Windows now show its author and its license.
 
 ### Français
 
+- Le menu de gauche peut maintenant se réduire à ses icônes : clique sur la petite flèche de son bord, ou fais Ctrl B. La page prend la place libérée, et Startuner retient ton choix.
+- Menu réduit, survole une icône pour savoir ce qu'elle est. Reste un instant sur un dossier, ou clique dessus, et ses mods apparaissent dans un volet de verre.
 - Nouvelle licence : tu peux maintenant modifier Startuner et le partager, à condition de citer son auteur et que personne ne le vende. Pour les joueurs, rien ne change : il reste gratuit.
 - Chaque version est maintenant accompagnée d'une preuve d'origine de GitHub. Elle montre que le fichier vient bien du code public et n'a pas été modifié depuis. La page du projet explique comment la vérifier.
 - Les propriétés du fichier dans Windows indiquent maintenant son auteur et sa licence.

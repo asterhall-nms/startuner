@@ -60,7 +60,9 @@ function sortNote(){
 }
 // Glisser un mod sur un dossier le range ; sur le reste de la liste, il en sort.
 let dragged=null;
-const drag=m=>m.tool?{}:{draggable:'true',ondragstart:e=>{dragged=m;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',m.name);$('#mods').classList.add('dragging')},ondragend:()=>{dragged=null;$('#mods').classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))}};
+const dragOn=(m,e)=>{dragged=m;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',m.name);$('#mods').classList.add('dragging')};
+const dragOff=()=>{dragged=null;$('#mods').classList.remove('dragging');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};
+const drag=m=>m.tool?{}:{draggable:'true',ondragstart:e=>dragOn(m,e),ondragend:dragOff};
 const drop=g=>({ondragover:e=>{if(!dragged||(dragged.group||'')===(g?g.id:''))return;e.preventDefault();e.currentTarget.classList.add('over')},
   ondragleave:e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.classList.remove('over')},
   ondrop:e=>{if(!dragged)return;e.preventDefault();e.currentTarget.classList.remove('over');const m=dragged;dragged=null;$('#mods').classList.remove('dragging');moveMod(m,g)}});

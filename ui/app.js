@@ -58,12 +58,15 @@ const idle=m=>!m.tool&&(!m.enabled||m.empty);
 // Le mod ouvert et ceux qu'on est en train de régler restent dans la liste, quels que soient les filtres.
 const seen=m=>view==='mod'&&!q&&cur===m.id||m.params.some(p=>edits.has(p.id))||!(m.hidden||S.hideOff&&idle(m)||S.hidePlain&&plain(m));
 const isShut=k=>!!(S.shut||{})[k];
+// Menu réduit : ce que l'infobulle et le volet d'une icône disent.
+const tell=(b,f)=>{b.tell=f;return b};
 // Une partie de la liste, repliable. L'outil retient ce qui est replié.
 function part(k,head,l,item,o={}){
-  const shut=isShut(k),box=el('div',{class:'fold'+(shut?' shut':''),id:'f-'+k},el('div',{},l.length?l.map(item):el('p',{class:'void'},t('fo_empty'))));box.inert=shut;
-  const b=el('button',{class:'fo','aria-expanded':String(!shut),'aria-controls':'f-'+k,oncontextmenu:o.menu&&(e=>{e.preventDefault();o.menu(b,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)}),onclick:()=>{
-    const on=!isShut(k);(S.shut=S.shut||{})[k]=on;b.setAttribute('aria-expanded',String(!on));box.classList.toggle('shut',on);box.inert=on;pill();api('fold',{name:k,enabled:on})}},head,el('small',{},l.length.toLocaleString(LANG)));
-  const more=o.menu&&el('button',{class:'more','aria-haspopup':'menu','aria-expanded':'false','aria-label':t('fo_more',{g:o.name}),title:t('fo_more',{g:o.name}),onclick:e=>o.menu(e.currentTarget)},icon('dots'));
+  const shut=isShut(k),box=el('div',{class:'fold b-pli'+(shut?' shut':''),id:'f-'+k},el('div',{},l.length?l.map(item):el('p',{class:'void'},t('fo_empty'))));box.inert=shut;
+  const b=el('button',{class:'fo','data-b-ouvre':true,'data-k':k,'aria-expanded':String(!shut&&!bandeau.mince),'aria-controls':'f-'+k,oncontextmenu:o.menu&&(e=>{e.preventDefault();o.menu(b,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)}),onclick:()=>{
+    if(bandeau.mince)return;const on=!isShut(k);(S.shut=S.shut||{})[k]=on;b.setAttribute('aria-expanded',String(!on));box.classList.toggle('shut',on);box.inert=on;pill();api('fold',{name:k,enabled:on})}},head,el('small',{class:'b-texte'},l.length.toLocaleString(LANG)));
+  tell(b,()=>({titre:o.name,texte:[o.info,k==='tools'||!l.length?'':t('nv_on',{k:(S.allOff?0:l.filter(m=>m.enabled&&!m.empty).length).toLocaleString(LANG),n:l.length.toLocaleString(LANG)})].filter(Boolean).join(' '),contenu:box.firstElementChild.innerHTML}));
+  const more=o.menu&&el('button',{class:'more b-texte','aria-haspopup':'menu','aria-expanded':'false','aria-label':t('fo_more',{g:o.name}),title:t('fo_more',{g:o.name}),onclick:e=>o.menu(e.currentTarget)},icon('dots'));
   return el('section',{class:o.cls||'part',title:o.title,...(o.drop||{})},el('h2',{class:'folds'},b,more),box);
 }
 function sidebar(){
@@ -73,20 +76,23 @@ function sidebar(){
   const top=$('#list').scrollTop,item=m=>{
     const n=m.params.filter(p=>edits.has(p.id)).length;
     return el('button',{class:'mod '+(m.enabled&&!m.empty&&!S.allOff?'on':'off'),title:m.note||null,...drag(m),'data-m':m.id,'aria-current':view==='mod'&&!q&&cur===m.id?'true':null,onclick:()=>{q='';$('#q').value='';go(m.id)},oncontextmenu:e=>{e.preventDefault();modMenu(m,e)}},
-      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{},tn('edits',n)):m.empty?el('small',{},t('s_empty')):null)};
-  const home=el('div',{class:'homes'},el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{},t('hm_nav'))),
-    el('button',{class:'more again','aria-label':t('rf_btn'),title:t('rf_tip'),onclick:refresh},icon('refresh')));
-  const house=list.filter(m=>free(m)&&m.house);
+      el('i',{'aria-hidden':'true'}),el('span',{},m.name,el('span',{class:'sr'},' ('+t(m.enabled?'v_on':'v_off')+')')),n?el('small',{class:'ed'},tn('edits',n)):m.empty?el('small',{},t('s_empty')):null)};
+  const home=el('div',{class:'homes'},el('button',{class:'mod home','aria-current':view==='home'&&!q?'true':null,onclick:()=>show('home')},svgIcon('M3 9.2 10 3l7 6.2M5 8v8.5h10V8'),el('span',{class:'b-texte'},t('hm_nav'))),
+    el('button',{class:'more again b-texte','aria-label':t('rf_btn'),title:t('rf_tip'),onclick:refresh},icon('refresh')));
+  tell(home.firstChild,()=>({titre:t('hm_nav'),texte:t('nv_home')}));
+  const house=list.filter(m=>free(m)&&m.house),sign={known:'bolt',set:'adjustments',none:'package',tools:'tool'};
+  const gift=S.found&&!S.gift.installed&&!S.gift.hidden&&tell(el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),icon('star','ti b-seul'),el('span',{class:'b-texte'},S.gift.name)),()=>({titre:S.gift.name,texte:t('gift_h')+'.'}));
   $('#mods').replaceChildren(home,
-    ...(house.length?[part('house',[el('img',{src:'/asterhall.svg',alt:'',draggable:'false'}),el('span',{},t('cat_house'))],house,item,{cls:'house',title:null})]:[]),
-    ...S.groups.map(g=>part('g'+g.id,[el('span',{class:'tile mini','data-tint':g.color},icon(g.icon)),el('span',{},gname(g))],list.filter(m=>m.group===g.id),item,{cls:'part grp2',name:gname(g),menu:(b,at)=>groupMenu(g,b,at),drop:drop(g)})),
-    ...cat.flatMap(([k,h,f])=>{const l=list.filter(f);return l.length?[part(k,el('span',{},h),l,item,k==='tools'?{}:{drop:drop(null)})]:[]}),
-    ...(S.found&&!S.gift.installed&&!S.gift.hidden?[el('h2',{},t('gift_h')),el('button',{class:'mod off gift','aria-current':view==='gift'&&!q?'true':null,onclick:()=>show('gift')},el('i',{'aria-hidden':'true'}),el('span',{},S.gift.name))]:[]),
-    el('div',{class:'tail'},S.mods.length?el('button',{class:'away',onclick:()=>groupBox()},icon('plus'),t('fo_new')):null,
-      away?el('button',{class:'away','aria-haspopup':'menu',onclick:e=>filterMenu(e.currentTarget)},tn('ft_away',away)):null));
+    ...(house.length?[part('house',[el('img',{src:'/asterhall.svg',alt:'',draggable:'false'}),el('span',{class:'b-texte'},t('cat_house'))],house,item,{cls:'house',name:t('cat_house'),info:t('nv_house')})]:[]),
+    ...S.groups.map(g=>part('g'+g.id,[el('span',{class:'tile mini','data-tint':g.color},icon(g.icon)),el('span',{class:'b-texte'},gname(g))],list.filter(m=>m.group===g.id),item,{cls:'part grp2',name:gname(g),menu:(b,at)=>groupMenu(g,b,at),drop:drop(g)})),
+    ...cat.flatMap(([k,h,f])=>{const l=list.filter(f);return l.length?[part(k,[icon(sign[k]),el('span',{class:'b-texte'},h)],l,item,{name:h,info:t('nv_'+k),...(k==='tools'?{}:{drop:drop(null)})})]:[]}),
+    ...(gift?[el('h2',{class:'b-pli'},t('gift_h')),gift]:[]),
+    el('div',{class:'tail'},S.mods.length?tell(el('button',{class:'away',onclick:()=>groupBox()},icon('plus'),el('span',{class:'b-texte'},t('fo_new'))),()=>({titre:t('fo_new'),texte:t('nv_folder')})):null,
+      away?el('div',{class:'b-pli'},el('button',{class:'away','aria-haspopup':'menu',onclick:e=>filterMenu(e.currentTarget)},tn('ft_away',away))):null));
   $('#filter').classList.toggle('on',S.hideOff||S.hidePlain||S.mods.some(m=>m.hidden));
-  jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.textContent=tn('cf_nav',n)}
+  jump('#list',top);pill();{const n=clashes().length,b=$('#clash');b.hidden=!n;b.replaceChildren(icon('alert-triangle'),el('span',{class:'b-texte'},tn('cf_nav',n)))}
   document.querySelectorAll('[data-view]').forEach(b=>b.toggleAttribute('aria-current',false)||(view===b.dataset.view&&!q&&b.setAttribute('aria-current','true')));
+  giveBack();
 }
 // Relit les dossiers et dit ce qui a changé depuis la dernière lecture.
 async function refresh(){
@@ -104,7 +110,7 @@ const svgIcon=d=>{const s=svg('svg',{viewBox:'0 0 20 20','aria-hidden':'true',cl
 // Le repère du mod choisi glisse d'une ligne à l'autre.
 let pillY=null;
 function pill(){
-  $('.pill')?.remove();const b=$('.mod[aria-current=true]');if(!b||b.closest('.fold.shut')){pillY=null;return}
+  $('.pill')?.remove();const b=$('.mod[aria-current=true]');if(!b||bandeau.mince||b.closest('.fold.shut')){pillY=null;return}
   const y=b.offsetTop,p=el('span',{class:'pill','aria-hidden':'true'});
   p.style.top=y+'px';p.style.height=b.offsetHeight+'px';p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px';$('#mods').prepend(p);
   if(pillY!=null&&pillY!==y&&!calm)p.animate([{transform:`translateY(${pillY-y}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
@@ -781,7 +787,7 @@ function updatePage(){
     if(edits.size)return toast(t('upd_pending'),{err:true});
     b.disabled=true;b.textContent=t('upd_busy');
     if(!await api('update')){b.disabled=false;b.textContent=t('upd_btn');return}
-    page(el('h1',{},t('upd_restart_h')),el('p',{class:'lead'},t('upd_restart_p')));$('#side').inert=true;
+    page(el('h1',{},t('upd_restart_h')),el('p',{class:'lead'},t('upd_restart_p')));$('.bandeau').inert=true;
     for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,700));try{const f=await fetch('/api/state',{method:'POST',headers:{'X-Token':T},body:'{}'});if(f.ok&&i>1)return location.reload()}catch{}}
     page(el('h1',{},t('upd_done_h')),el('p',{class:'lead'},t('upd_done_p')));
   }},t('upd_btn'));
@@ -813,11 +819,34 @@ function render(keep){
 }
 function first(){view='home';const m=S.mods.find(m=>!m.tool&&m.params.some(p=>p.name==='DisableBasePowerRequirements'))||S.mods.find(m=>!m.tool&&m.params.length)||S.mods[0];cur=m?m.id:null}
 
+// --- Menu réduit à ses icônes (bandeau.js, commun à nos logiciels) ---
+// Un clic sur l'icône d'un dossier ouvre son volet : Startuner n'a pas de page par dossier.
+const bandeau=creerBandeau({boite:$('.bandeau'),verre:poserVerre,etroit:'not all', // jamais de menu en haut de page ici : la réduction sert aussi aux petites fenêtres
+  decrire:b=>b.tell?.(),textes:()=>({reduire:U.nv_less,agrandir:U.nv_more}),
+  change:on=>{lent=false;api('slim',{enabled:on})},
+  fini:on=>{if(!S)return;document.querySelectorAll('.fo').forEach(b=>b.setAttribute('aria-expanded',String(!on&&!isShut(b.dataset.k))));pill();columns();if(lensP)lens(lensP)}});
+if('slim'in document.documentElement.dataset)bandeau.regler(true,false);
+// La barre du bas suit le bord du menu, image par image.
+new ResizeObserver(()=>{document.documentElement.style.setProperty('--nav',$('.bandeau').offsetWidth+'px');filament.kick()}).observe($('.bandeau'));
+$('#list').addEventListener('scroll',()=>bandeau.mince&&bandeau.fermer(),{passive:true});
+for(const[s,f]of[['#find',()=>({titre:t('search_label'),texte:t('nv_find')})],['#clash',()=>({titre:t('cf_h'),texte:t('nv_clash')})],['#saves',()=>({titre:'Starwright',texte:t('ed_tip')})],
+  ['.foot [data-view=history]',()=>({titre:t('history'),texte:t('nv_history')})],['.foot [data-view=help]',()=>({titre:t('help_nav'),texte:t('nv_help')})]])tell($(s),f);
+// Les lignes du volet sont une copie de la liste : leurs gestes passent par ici.
+const rowOf=e=>{const b=e.target.closest?.('[data-m]');return b&&S.mods.find(m=>m.id===b.dataset.m)};
+bandeau.volet.addEventListener('click',e=>{const m=rowOf(e);if(m){q='';$('#q').value='';go(m.id)}});
+bandeau.volet.addEventListener('contextmenu',e=>{const m=rowOf(e);if(m){e.preventDefault();modMenu(m,e)}});
+bandeau.volet.addEventListener('dragstart',e=>{const m=rowOf(e);if(m)dragOn(m,e)});bandeau.volet.addEventListener('dragend',dragOff);
+// Chercher rouvre le menu le temps de la recherche, puis le remet réduit.
+let lent=false;
+function search(){if(bandeau.mince){lent=true;bandeau.regler(false)}$('#q').focus()}
+function giveBack(){if(lent&&!q&&!$('#side').contains(document.activeElement)){lent=false;bandeau.regler(true)}}
+$('#find').addEventListener('click',search);$('#q').addEventListener('blur',()=>setTimeout(giveBack));
+
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 $('#q').addEventListener('keydown',e=>{
   if(e.key==='Escape'&&e.target.value){e.preventDefault();e.target.value='';q='';render();return}
   if(!q||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;e.preventDefault();
-  if(e.key==='Enter'){const h=hits[Math.max(0,hit)];if(hit<0&&hitMods.length)return go(hitMods[0].id,q='',e.target.value='');if(h)reveal(...h);return}
+  if(e.key==='Enter'){if(lent)e.target.blur();const h=hits[Math.max(0,hit)];if(hit<0&&hitMods.length)return go(hitMods[0].id,q='',e.target.value='');if(h)reveal(...h);return}
   if(!hits.length)return;hit=Math.min(hits.length-1,Math.max(0,hit+(e.key==='ArrowDown'?1:-1)));
   const r=document.querySelector(`[data-p="${hits[hit][1].id}"]`);if(!r)return;
   const M=$('#main'),a=r.getBoundingClientRect(),b=M.getBoundingClientRect();
@@ -856,7 +885,7 @@ addEventListener('keydown',e=>{
     if(e.key.toLowerCase()==='p'){e.preventDefault();menu()}
   }
   if(e.key==='F5'&&S){e.preventDefault();refresh()}
-if(e.ctrlKey&&e.key==='s'){e.preventDefault();if(!$('#bar').inert&&!$('#save').disabled)$('#save').click()}if(e.ctrlKey&&e.key==='f'){e.preventDefault();$('#q').focus()}});
+if(e.ctrlKey&&e.key==='s'){e.preventDefault();if(!$('#bar').inert&&!$('#save').disabled)$('#save').click()}if(e.ctrlKey&&e.key==='f'){e.preventDefault();search()}});
 addEventListener('resize',()=>{columns();if(lensP)lens(lensP)});
 new EventSource('/live?t='+T).onmessage=e=>{const r=e.data==='true';if(S&&r!==running){running=S.running=r;if(!r&&!edits.size)api('state').then(()=>render(true));else render(true)}};
 // Après un build AMUMSS, les fichiers ont changé : relire au retour dans la fenêtre.
@@ -879,10 +908,11 @@ async function setLang(id){
   U=r.ui;LANG=r.lang;VER=r.version;if(!setLang.g){setLang.g=1;gotIt=r.understood}document.documentElement.classList.toggle('ptr',!r.plain);if(!render.p){render.p=1;document.documentElement.dataset.color=active().color}LANGS=r.langs;document.documentElement.lang=LANG;
   $('#q').placeholder=t('search_ph');$('#q').setAttribute('aria-label',t('search_label'));
   $('#filter').replaceChildren(svgIcon('M3 5h14M6 10h8M8.5 15h3'));$('#filter').title=t('ft_h');$('#filter').setAttribute('aria-label',t('ft_h'));
-  $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{},'Starwright'));$('#saves').title=t('ed_nav')+'. '+t('ed_tip');
+  $('#saves').replaceChildren(svgIcon('M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7'),el('span',{class:'b-texte'},'Starwright'));$('#saves').title=t('ed_nav')+'. '+t('ed_tip');
   for(const[v,i,k]of[['history','archive','history'],['help','help','help_nav']]){const b=$('.foot [data-view='+v+']');b.replaceChildren(icon(i));b.title=t(k);b.setAttribute('aria-label',t(k))}
   {const b=$('#setb');b.replaceChildren(icon('settings'),el('span',{},t('set_nav')));b.title=t('set_nav');b.setAttribute('aria-label',t('set_nav'))}
   for(const[i,k]of[['wmin','win_min'],['wmax','win_max'],['wclose','win_close']])name(i,k);
+  $('#find').replaceChildren(icon('search'));$('#find').setAttribute('aria-label',t('search_label'));bandeau.nommer();
   $('#undo').textContent=t('undo');$('#count').title=t('rv_h');$('#review').setAttribute('aria-label',t('rv_h'));$('#save').textContent=t('save');
   paintUpd();paintMe();
   return true;

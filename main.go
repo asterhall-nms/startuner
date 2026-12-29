@@ -78,6 +78,9 @@ func main() {
 		})
 	}
 	static("/app.css", "app.css", "text/css; charset=utf-8")
+	static("/bandeau.css", "bandeau.css", "text/css; charset=utf-8")
+	static("/bandeau.js", "bandeau.js", "text/javascript; charset=utf-8")
+	static("/verre.js", "verre.js", "text/javascript; charset=utf-8")
 	static("/dossiers.js", "dossiers.js", "text/javascript; charset=utf-8")
 	static("/icones.js", "icones.js", "text/javascript; charset=utf-8")
 	static("/lenis.js", "lenis.min.js", "text/javascript; charset=utf-8")
@@ -98,9 +101,12 @@ func main() {
 		b, _ := ui.ReadFile("ui/index.html")
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		mu.Lock()
-		th := a.cfg.Theme
+		attr := `data-theme="` + a.cfg.Theme + `" `
+		if a.cfg.NavSlim {
+			attr += "data-slim "
+		}
 		mu.Unlock()
-		w.Write(bytes.Replace(b, []byte("<html "), []byte(`<html data-theme="`+th+`" `), 1))
+		w.Write(bytes.Replace(b, []byte("<html "), []byte("<html "+attr), 1))
 	})
 	mux.HandleFunc("/avatar", func(w http.ResponseWriter, r *http.Request) {
 		b := readAvatar(linkDir())
@@ -271,6 +277,10 @@ func main() {
 	})
 	api("cursor", func(q req) (any, error) {
 		a.cfg.PlainCursor = !q.Enabled
+		return map[string]any{}, a.saveCfg()
+	})
+	api("slim", func(q req) (any, error) {
+		a.cfg.NavSlim = q.Enabled
 		return map[string]any{}, a.saveCfg()
 	})
 	api("understood", func(q req) (any, error) {
