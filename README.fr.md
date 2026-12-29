@@ -44,16 +44,33 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 **Windows affiche un avertissement la première fois.** L'outil n'est pas signé, car un certificat de signature se paie chaque année. Si tu l'as téléchargé depuis cette page, choisis *Informations complémentaires*, puis *Exécuter quand même*. Si tu préfères vérifier d'abord, tout le code est ici, et c'est GitHub qui en tire directement le fichier que tu télécharges.
 
-> [!WARNING]
-> **Ton antivirus peut réagir à une nouvelle version.** Microsoft Defender a bloqué la version 1.16.0 sous le nom `Trojan:Win32/Bearfoos.A!ml`. J'ai envoyé le fichier à Microsoft, qui l'a examiné, a répondu que ce n'est pas un logiciel malveillant et a retiré la détection. Cette réponse ne porte que sur la version 1.16.0 : l'outil n'est pas signé, une version plus récente peut donc encore être signalée.
->
-> Si cela t'arrive, garde ton antivirus activé et n'ouvre pas le fichier bloqué. Assure-toi que tu l'as téléchargé [depuis cette page](https://github.com/asterhall-nms/startuner/releases/latest), puis [vérifie ton téléchargement](#vérifier-ton-téléchargement) : cela prouve d'où vient le fichier, pas qu'il est sans danger. Dans le doute, ne l'ouvre pas et [dis-moi ce que tu as vu](https://github.com/asterhall-nms/startuner/issues), avec le nom exact de l'alerte.
+**Ton antivirus bloque le fichier ?** [Voici pourquoi, et quoi faire](#si-ton-antivirus-réagit).
 
 - **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods du jeu : lesquels sont activés, et dans quel ordre.
 - **Il n'enregistre rien pendant que le jeu tourne**, pour ne pas le perturber.
 - **Il vérifie chaque valeur** et refuse celles qui n'ont pas de sens.
 - **Rien sur toi n'est envoyé.** Il ne va sur Internet que pour chercher sur GitHub ses mises à jour et les nouvelles explications.
 - **Pour le supprimer**, efface le fichier. Ses copies de sécurité sont dans `%LOCALAPPDATA%\NMSModConfig`, que tu peux effacer aussi.
+
+## Si ton antivirus réagit
+
+Microsoft Defender peut bloquer Startuner, parfois dès le téléchargement. Voici pourquoi, et quoi faire.
+
+**Pourquoi ?** Microsoft ne donne pas la raison exacte. La plus probable : nos outils sont récents, encore peu téléchargés et pas signés, car un certificat de signature se paie chaque année. Un antivirus se méfie davantage de ce qu'il connaît mal, et peut se tromper. Chaque nouvelle version est pour lui un fichier inconnu.
+
+**Ce qui s'est passé jusqu'ici**
+
+- **Startuner 1.16.0** a été bloqué sous le nom `Trojan:Win32/Bearfoos.A!ml`. Microsoft a examiné le fichier, a répondu que ce n'est pas un logiciel malveillant et a retiré la détection.
+- **Asterhall 1.0.2** a été bloqué sous le nom `Trojan:Script/Wacatac.B!ml`. Je n'ai rien trouvé d'anormal dans le fichier, et je l'ai envoyé à Microsoft le 29 décembre 2026. Sa réponse n'est pas encore connue : cette page sera mise à jour.
+
+Chaque réponse de Microsoft ne vaut que pour le fichier examiné, pas pour les autres versions ni les autres outils.
+
+**Si cela t'arrive**
+
+1. Garde ton antivirus activé, et n'ouvre pas le fichier bloqué.
+2. Assure-toi qu'il vient bien de [la page de téléchargement officielle](https://github.com/asterhall-nms/startuner/releases/latest).
+3. Si tu as encore le fichier, tu peux [vérifier ton téléchargement](#vérifier-ton-téléchargement). Cela prouve d'où il vient, pas qu'il est sans danger.
+4. [Dis-moi ce que tu as vu](https://github.com/asterhall-nms/startuner/issues), avec le nom exact de l'alerte et la version. Dans le doute, attends la réponse avant d'ouvrir le fichier.
 
 ## Vérifier ton téléchargement
 
