@@ -44,6 +44,11 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 **Windows affiche un avertissement la première fois.** L'outil n'est pas signé, car un certificat de signature se paie chaque année. Si tu l'as téléchargé depuis cette page, choisis *Informations complémentaires*, puis *Exécuter quand même*. Si tu préfères vérifier d'abord, tout le code est ici, et c'est GitHub qui en tire directement le fichier que tu télécharges.
 
+> [!WARNING]
+> **Ton antivirus peut réagir.** Microsoft Defender a déjà bloqué la version 1.16.0 sous le nom `Trojan:Win32/Bearfoos.A!ml`. C'est probablement une erreur : la fin de ce nom, `!ml`, indique une détection automatique, et l'outil est récent, peu connu et non signé. Ce n'est pas encore prouvé : j'ai envoyé le fichier à Microsoft le 28 décembre 2026, et j'attends sa réponse définitive.
+>
+> Si cela t'arrive, garde ton antivirus activé et n'ouvre pas le fichier bloqué. Assure-toi que tu l'as téléchargé [depuis cette page](https://github.com/clement669/nms-mod-config-menu/releases/latest), puis [vérifie ton téléchargement](#vérifier-ton-téléchargement) : cela prouve d'où vient le fichier, pas qu'il est sans danger. Dans le doute, attends la réponse de Microsoft et [dis-moi ce que tu as vu](https://github.com/clement669/nms-mod-config-menu/issues), avec le nom exact de l'alerte.
+
 - **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods du jeu : lesquels sont activés, et dans quel ordre.
 - **Il n'enregistre rien pendant que le jeu tourne**, pour ne pas le perturber.
 - **Il vérifie chaque valeur** et refuse celles qui n'ont pas de sens.

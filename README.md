@@ -44,6 +44,11 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 **Windows shows a warning the first time.** The tool isn't signed, because a signing certificate costs money every year. If you downloaded it from this page, choose *More info*, then *Run anyway*. If you'd rather check first, all the code is here, and GitHub builds the file you download directly from it.
 
+> [!WARNING]
+> **Your antivirus may react.** Microsoft Defender has already blocked version 1.16.0 under the name `Trojan:Win32/Bearfoos.A!ml`. It is probably a mistake: the end of that name, `!ml`, points to an automatic detection, and the tool is new, little known and unsigned. This isn't proven yet: I sent the file to Microsoft on December 28, 2026, and I'm waiting for its final answer.
+>
+> If it happens to you, keep your antivirus on and don't open the blocked file. Make sure you downloaded it [from this page](https://github.com/clement669/nms-mod-config-menu/releases/latest), then [check your download](#check-your-download): this proves where the file comes from, not that it is harmless. If in doubt, wait for Microsoft's answer and [tell me what you saw](https://github.com/clement669/nms-mod-config-menu/issues), with the exact name of the alert.
+
 - **Your saves are never touched.** The tool only changes mod files and the game's mod list: which ones are on, and in what order.
 - **It won't save while the game is running**, so it can't get in its way.
 - **It checks every value** and refuses one that doesn't make sense.
