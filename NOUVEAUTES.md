@@ -1,5 +1,17 @@
 # Nouveautés
 
+## 1.17.1
+
+### English
+
+- Asterhall Circuits now appears with the other Asterhall mods. Startuner recognises our mods even if their name or folder changes.
+- No Man's Bill now comes with its Stardex page. If you already have the mod, its page offers the update and keeps your settings.
+
+### Français
+
+- Asterhall Circuits apparaît maintenant avec les autres mods Asterhall. Startuner reconnaît nos mods même si leur nom ou leur dossier change.
+- No Man's Bill est maintenant livré avec sa fiche pour Stardex. Si tu as déjà ce mod, sa page propose la mise à jour et garde tes réglages.
+
 ## 1.17.0
 
 ### English

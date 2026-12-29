@@ -180,7 +180,8 @@ func (a *App) scan() *State {
 			s.params[p.ID] = p
 		}
 		m.Gift = m.Folder == giftFolder
-		m.House = slices.ContainsFunc(a.house, func(f string) bool { return strings.EqualFold(f, m.Folder) })
+		// Nos mods : signés dans leur fichier d'infos, quels que soient leur nom et leur dossier, ou dans la liste.
+		m.House = m.infos != "" && m.Author == ourName || slices.ContainsFunc(a.house, func(f string) bool { return strings.EqualFold(f, m.Folder) })
 		m.Hidden, m.Elsewhere = hide[m.Folder], a.elsewhere(m.Folder)
 		if m.file != nil {
 			a.presets(m, m.file)
@@ -194,6 +195,8 @@ func (a *App) scan() *State {
 	a.saveState()
 	return s
 }
+
+const ourName = "Clément Gagnot"
 
 func (a *App) scripts() map[string]string {
 	r := map[string]string{}
