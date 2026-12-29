@@ -10,7 +10,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ![Les réglages d'un mod, avec l'explication de celui qui est sélectionné](docs/settings-fr.png)
 
-**[Télécharger la dernière version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, gratuit, un seul fichier, sans installateur)
+**[Télécharger la dernière version](https://github.com/asterhall-nms/nms-mod-config-menu/releases/latest)** (Windows, gratuit, un seul fichier, sans installateur)
 
 ## Ce qu'il fait
 
@@ -33,7 +33,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ## Pour commencer
 
-1. Télécharge le fichier `.exe` de la [dernière version](https://github.com/clement669/nms-mod-config-menu/releases/latest) et range-le dans un dossier à toi, comme Documents.
+1. Télécharge le fichier `.exe` de la [dernière version](https://github.com/asterhall-nms/nms-mod-config-menu/releases/latest) et range-le dans un dossier à toi, comme Documents.
 2. Ouvre-le. S'il ne trouve pas le jeu, il te demande son dossier.
 3. Choisis un mod, change ce que tu veux, puis clique sur Enregistrer.
 4. Lance le jeu et profite ! Tes changements sont déjà en place.
@@ -47,7 +47,7 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 > [!WARNING]
 > **Ton antivirus peut réagir.** Microsoft Defender a déjà bloqué la version 1.16.0 sous le nom `Trojan:Win32/Bearfoos.A!ml`. C'est probablement une erreur : la fin de ce nom, `!ml`, indique une détection automatique, et l'outil est récent, peu connu et non signé. Ce n'est pas encore prouvé : j'ai envoyé le fichier à Microsoft le 28 décembre 2026, et j'attends sa réponse définitive.
 >
-> Si cela t'arrive, garde ton antivirus activé et n'ouvre pas le fichier bloqué. Assure-toi que tu l'as téléchargé [depuis cette page](https://github.com/clement669/nms-mod-config-menu/releases/latest), puis [vérifie ton téléchargement](#vérifier-ton-téléchargement) : cela prouve d'où vient le fichier, pas qu'il est sans danger. Dans le doute, attends la réponse de Microsoft et [dis-moi ce que tu as vu](https://github.com/clement669/nms-mod-config-menu/issues), avec le nom exact de l'alerte.
+> Si cela t'arrive, garde ton antivirus activé et n'ouvre pas le fichier bloqué. Assure-toi que tu l'as téléchargé [depuis cette page](https://github.com/asterhall-nms/nms-mod-config-menu/releases/latest), puis [vérifie ton téléchargement](#vérifier-ton-téléchargement) : cela prouve d'où vient le fichier, pas qu'il est sans danger. Dans le doute, attends la réponse de Microsoft et [dis-moi ce que tu as vu](https://github.com/asterhall-nms/nms-mod-config-menu/issues), avec le nom exact de l'alerte.
 
 - **Tes sauvegardes ne sont jamais touchées.** L'outil ne modifie que les fichiers des mods et la liste des mods du jeu : lesquels sont activés, et dans quel ordre.
 - **Il n'enregistre rien pendant que le jeu tourne**, pour ne pas le perturber.
@@ -57,19 +57,19 @@ Un menu de réglages pour tes mods No Man's Sky. Change une valeur, bascule un i
 
 ## Vérifier ton téléchargement
 
-Les versions publiées après la 1.16.0 portent une **attestation GitHub**. C'est une preuve d'origine : elle montre que GitHub a fabriqué le fichier à partir du code de cette page, et que personne ne l'a modifié depuis. Elle ne dit pas que le programme est sans défaut ni sans danger : pour en juger, le code est ici, ouvert à la lecture.
+À partir de la 1.17.2, chaque version porte une **attestation GitHub**. C'est une preuve d'origine : elle montre que GitHub a fabriqué le fichier à partir du code de cette page, et que personne ne l'a modifié depuis. Elle ne dit pas que le programme est sans défaut ni sans danger : pour en juger, le code est ici, ouvert à la lecture.
 
 C'est facultatif. Pour vérifier, installe [GitHub CLI](https://cli.github.com), un outil gratuit de GitHub, et connecte-toi avec `gh auth login`. Puis ouvre un terminal dans le dossier du téléchargement et tape :
 
 ```
-gh attestation verify Startuner.exe --repo clement669/nms-mod-config-menu
+gh attestation verify Startuner.exe --repo asterhall-nms/nms-mod-config-menu
 ```
 
-Si le fichier est bien celui d'origine, la commande affiche `Verification succeeded!`. Toutes les attestations sont aussi [listées sur GitHub](https://github.com/clement669/nms-mod-config-menu/attestations).
+Si le fichier est bien celui d'origine, la commande affiche `Verification succeeded!`. Toutes les attestations sont aussi [listées sur GitHub](https://github.com/asterhall-nms/nms-mod-config-menu/attestations).
 
 ## Aide à expliquer un mod
 
-[![Documenter un mod](https://img.shields.io/badge/Documenter_un_mod-1d7f78?style=for-the-badge)](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
+[![Documenter un mod](https://img.shields.io/badge/Documenter_un_mod-1d7f78?style=for-the-badge)](https://github.com/asterhall-nms/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
 
 Tu crées des mods, ou tu en connais bien un ? Remplis un tableau avec ses réglages : ce que fait chacun, sa valeur par défaut, ses bornes absolues et sa plage conseillée. Tu peux ajouter des traductions si tu veux. Pas de code, juste un compte GitHub.
 
@@ -106,15 +106,15 @@ Le **[guide pour les auteurs de mods](docs/createurs-de-mods.md)** donne tous le
 - Certains mods n'ont rien à régler, comme un nouveau modèle ou une couleur. Ils sont listés pour que tu puisses les activer ou les désactiver.
 - Les mods livrés en fichiers `.pak` ou `.MBIN` ne sont pas lisibles : leurs réglages n'apparaissent pas.
 - Avec AMUMSS, tous tes scripts actifs sont recréés à chaque fois, ce qui peut prendre quelques minutes. Rien n'entre dans le jeu sans ton accord.
-- L'outil est jeune. Si un mod s'affiche mal ou qu'une explication est fausse, [dis-le ici](https://github.com/clement669/nms-mod-config-menu/issues).
+- L'outil est jeune. Si un mod s'affiche mal ou qu'une explication est fausse, [dis-le ici](https://github.com/asterhall-nms/nms-mod-config-menu/issues).
 
 ## Tu aimeras peut-être aussi
 
-**[Starwright](https://github.com/clement669/nms-save-editor/blob/main/README.fr.md)** (d'abord nommé NMS Save Editor), mon autre outil pour No Man's Sky, à un clic d'ici grâce au bouton en bas à gauche : un éditeur de sauvegarde graphique. Équipe ton vaisseau en un clic, construis-en un nouveau en 3D, retrouve n'importe quel objet, enregistre, joue.
+**[Starwright](https://github.com/asterhall-nms/nms-save-editor/blob/main/README.fr.md)** (d'abord nommé NMS Save Editor), mon autre outil pour No Man's Sky, à un clic d'ici grâce au bouton en bas à gauche : un éditeur de sauvegarde graphique. Équipe ton vaisseau en un clic, construis-en un nouveau en 3D, retrouve n'importe quel objet, enregistre, joue.
 
 ## Licence
 
-© 2026 Clément Gagnot. Tu peux utiliser l'outil, le modifier et le partager librement pour tout usage non commercial, selon la [licence PolyForm Noncommercial 1.0.0](LICENSE.md). Si tu le partages, modifié ou non, joins cette licence et la ligne « Required Notice » qui l'accompagne : elle dit qui a fait l'outil. Personne ne peut le vendre. Une question ? [Écris-moi ici](https://github.com/clement669/nms-mod-config-menu/issues).
+© 2026 Clément Gagnot. Tu peux utiliser l'outil, le modifier et le partager librement pour tout usage non commercial, selon la [licence PolyForm Noncommercial 1.0.0](LICENSE.md). Si tu le partages, modifié ou non, joins cette licence et la ligne « Required Notice » qui l'accompagne : elle dit qui a fait l'outil. Personne ne peut le vendre. Une question ? [Écris-moi ici](https://github.com/asterhall-nms/nms-mod-config-menu/issues).
 
 ---
 

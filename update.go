@@ -14,9 +14,9 @@ import (
 	"time"
 )
 
-const version = "1.17.1"
-const repo = "clement669/nms-mod-config-menu"
-const repoNext = "asterhall-nms/nms-mod-config-menu" // sa prochaine adresse : GitHub y redirigera la première
+const version = "1.17.2"
+const repo = "asterhall-nms/nms-mod-config-menu"
+const repoOld = "clement669/nms-mod-config-menu" // sa première adresse, avant l'organisation
 const maxExe = 60 << 20
 
 // Release décrit la dernière version publiée.
@@ -62,7 +62,7 @@ func get(url string, timeout time.Duration) (*http.Response, error) {
 
 // ours dit si un téléchargement vient bien de notre dépôt, à l'une de ses deux adresses.
 func ours(url string) bool {
-	return strings.HasPrefix(url, dlBase+"/"+repo+"/releases/download/") || strings.HasPrefix(url, dlBase+"/"+repoNext+"/releases/download/")
+	return strings.HasPrefix(url, dlBase+"/"+repo+"/releases/download/") || strings.HasPrefix(url, dlBase+"/"+repoOld+"/releases/download/")
 }
 
 func latest() (*Release, error) {

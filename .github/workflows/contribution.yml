@@ -27,7 +27,7 @@ jobs:
         run: node build/contribution.mjs
       - run: gh issue comment "$N" --body-file reponse.txt
   ajouter:
-    if: github.event_name == 'issue_comment' && github.event.comment.body == '/ok' && github.event.comment.author_association == 'OWNER' && !github.event.issue.pull_request
+    if: github.event_name == 'issue_comment' && github.event.comment.body == '/ok' && github.event.comment.user.login == 'clement669' && !github.event.issue.pull_request
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

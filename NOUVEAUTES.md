@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.17.2
+
+### English
+
+- Startuner has a new home on GitHub, under the name Asterhall, with our other tools. Updates now come from there. You have nothing to do.
+
+### Français
+
+- Startuner a une nouvelle adresse sur GitHub, sous le nom Asterhall, avec nos autres logiciels. Les mises à jour viennent maintenant de là. Tu n'as rien à faire.
+
 ## 1.17.1
 
 ### English

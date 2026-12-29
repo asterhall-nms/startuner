@@ -7,14 +7,14 @@ import (
 	"testing"
 )
 
-// Le dépôt peut déménager dans l'organisation : GitHub redirige alors l'ancienne adresse,
-// et la réponse donne des téléchargements à la nouvelle.
+// Le dépôt a deux adresses : la première, et celle de l'organisation. L'outil suit les redirections
+// de GitHub, et ne télécharge qu'à ces deux adresses.
 func TestMoved(t *testing.T) {
 	var file string
 	mux := http.NewServeMux()
 	s := httptest.NewServer(mux)
 	defer s.Close()
-	mux.HandleFunc("/repos/clement669/nms-mod-config-menu/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/repos/"+repo+"/releases/latest", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, s.URL+"/repositories/1/releases/latest", http.StatusMovedPermanently)
 	})
 	mux.HandleFunc("/repositories/1/releases/latest", func(w http.ResponseWriter, r *http.Request) {
