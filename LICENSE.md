@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Clément Gagnot (https://github.com/clement669/nms-mod-config-menu)
+Required Notice: Copyright 2026 Clément Gagnot (https://github.com/asterhall-nms/startuner)
 
 # PolyForm Noncommercial License 1.0.0
 

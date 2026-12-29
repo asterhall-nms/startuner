@@ -3,7 +3,7 @@
 **Traduire / Translate.** Une langue = un fichier `lang/xx.json`. Copie `lang/en.json`, traduis les valeurs (pas les clés, ni ce qui est entre accolades) : la langue apparaît dans le menu. Un texte absent s'affiche en anglais.
 One language = one `lang/xx.json` file. Copy `lang/en.json` and translate the values, not the keys or anything in braces.
 
-**Documenter un mod / Document a mod.** [Formulaire / Form](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml). Un aperçu automatique indique ce qui est nouveau ou modifié. Le propriétaire répond `/ok` pour accepter : le texte est ajouté à `contributions.json`, que l'outil télécharge à son ouverture. / An automatic preview shows what is new or changed. The owner replies `/ok` to accept.
+**Documenter un mod / Document a mod.** [Formulaire / Form](https://github.com/asterhall-nms/startuner/issues/new?template=document-a-mod.yml). Un aperçu automatique indique ce qui est nouveau ou modifié. Le propriétaire répond `/ok` pour accepter : le texte est ajouté à `contributions.json`, que l'outil télécharge à son ouverture. / An automatic preview shows what is new or changed. The owner replies `/ok` to accept.
 
 **Décrire un réglage du jeu / Describe a game setting.** Textes dans `lang/*.json` (`params`), limites et groupes dans `reglages.json`.
 

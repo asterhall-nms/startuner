@@ -10,7 +10,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ![The settings of a mod, with an explanation next to the selected one](docs/settings-en.png)
 
-**[Download the latest version](https://github.com/clement669/nms-mod-config-menu/releases/latest)** (Windows, free, a single file with no installer)
+**[Download the latest version](https://github.com/asterhall-nms/startuner/releases/latest)** (Windows, free, a single file with no installer)
 
 ## What it does
 
@@ -33,7 +33,7 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ## Getting started
 
-1. Download the `.exe` file from the [latest release](https://github.com/clement669/nms-mod-config-menu/releases/latest) and put it in a folder of your own, such as Documents.
+1. Download the `.exe` file from the [latest release](https://github.com/asterhall-nms/startuner/releases/latest) and put it in a folder of your own, such as Documents.
 2. Open it. If it can't find the game, it asks you for the folder.
 3. Pick a mod, change what you like, then click Save.
 4. Launch the game and enjoy! Your changes are already in place.
@@ -45,9 +45,9 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 **Windows shows a warning the first time.** The tool isn't signed, because a signing certificate costs money every year. If you downloaded it from this page, choose *More info*, then *Run anyway*. If you'd rather check first, all the code is here, and GitHub builds the file you download directly from it.
 
 > [!WARNING]
-> **Your antivirus may react.** Microsoft Defender has already blocked version 1.16.0 under the name `Trojan:Win32/Bearfoos.A!ml`. It is probably a mistake: the end of that name, `!ml`, points to an automatic detection, and the tool is new, little known and unsigned. This isn't proven yet: I sent the file to Microsoft on December 28, 2026, and I'm waiting for its final answer.
+> **Your antivirus may react to a new version.** Microsoft Defender blocked version 1.16.0 under the name `Trojan:Win32/Bearfoos.A!ml`. I sent the file to Microsoft, which examined it, answered that it is not malware, and removed the detection. That answer covers version 1.16.0 only: the tool isn't signed, so a newer version can still be flagged.
 >
-> If it happens to you, keep your antivirus on and don't open the blocked file. Make sure you downloaded it [from this page](https://github.com/clement669/nms-mod-config-menu/releases/latest), then [check your download](#check-your-download): this proves where the file comes from, not that it is harmless. If in doubt, wait for Microsoft's answer and [tell me what you saw](https://github.com/clement669/nms-mod-config-menu/issues), with the exact name of the alert.
+> If it happens to you, keep your antivirus on and don't open the blocked file. Make sure you downloaded it [from this page](https://github.com/asterhall-nms/startuner/releases/latest), then [check your download](#check-your-download): this proves where the file comes from, not that it is harmless. If in doubt, don't open it and [tell me what you saw](https://github.com/asterhall-nms/startuner/issues), with the exact name of the alert.
 
 - **Your saves are never touched.** The tool only changes mod files and the game's mod list: which ones are on, and in what order.
 - **It won't save while the game is running**, so it can't get in its way.
@@ -57,19 +57,19 @@ A settings menu for your No Man's Sky mods. Change a value, flip a switch, save,
 
 ## Check your download
 
-Versions published after 1.16.0 carry a **GitHub attestation**. It is a proof of origin: it shows that GitHub built the file from the code on this page, and that nobody has changed it since. It doesn't say the program is free of flaws or danger: to judge that, the code is here for anyone to read.
+From 1.17.2 on, every version carries a **GitHub attestation**. It is a proof of origin: it shows that GitHub built the file from the code on this page, and that nobody has changed it since. It doesn't say the program is free of flaws or danger: to judge that, the code is here for anyone to read.
 
 This is optional. To check, install [GitHub CLI](https://cli.github.com), a free tool from GitHub, and sign in with `gh auth login`. Then open a terminal in your download folder and type:
 
 ```
-gh attestation verify Startuner.exe --repo clement669/nms-mod-config-menu
+gh attestation verify Startuner.exe --repo asterhall-nms/startuner
 ```
 
-If the file is the original one, the command shows `Verification succeeded!`. All attestations are also [listed on GitHub](https://github.com/clement669/nms-mod-config-menu/attestations).
+If the file is the original one, the command shows `Verification succeeded!`. All attestations are also [listed on GitHub](https://github.com/asterhall-nms/startuner/attestations).
 
 ## Help explain a mod
 
-[![Document a mod](https://img.shields.io/badge/Document_a_mod-1d7f78?style=for-the-badge)](https://github.com/clement669/nms-mod-config-menu/issues/new?template=document-a-mod.yml)
+[![Document a mod](https://img.shields.io/badge/Document_a_mod-1d7f78?style=for-the-badge)](https://github.com/asterhall-nms/startuner/issues/new?template=document-a-mod.yml)
 
 Are you a mod author, or do you know a mod well? Fill in a table with its settings: what each one does, its default value, its hard limits and its recommended range. You can add translations if you like. No code needed, just a GitHub account.
 
@@ -106,15 +106,15 @@ The **[guide for mod authors](docs/mod-authors.md)** lists every keyword, with e
 - Some mods have nothing to adjust, such as a new model or colour. They are listed so you can turn them on or off.
 - Mods delivered as `.pak` or `.MBIN` files can't be read, so their settings don't appear.
 - With AMUMSS, all your active scripts are rebuilt each time, which can take a few minutes. Nothing goes into the game until you confirm.
-- The tool is young. If a mod is shown wrongly, or an explanation is off, [tell us here](https://github.com/clement669/nms-mod-config-menu/issues).
+- The tool is young. If a mod is shown wrongly, or an explanation is off, [tell us here](https://github.com/asterhall-nms/startuner/issues).
 
 ## You may also like
 
-**[Starwright](https://github.com/clement669/nms-save-editor)** (first called NMS Save Editor), my other No Man's Sky tool, one click away with the button at the bottom left: a graphical save editor. Equip your ship in one click, build a new one in 3D, find any item, save, play.
+**[Starwright](https://github.com/asterhall-nms/starwright)** (first called NMS Save Editor), my other No Man's Sky tool, one click away with the button at the bottom left: a graphical save editor. Equip your ship in one click, build a new one in 3D, find any item, save, play.
 
 ## Licence
 
-© 2026 Clément Gagnot. You can use, change and share the tool freely for any noncommercial purpose, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). If you share it, changed or not, include that license and the "Required Notice" line that comes with it: it says who made the tool. Nobody may sell it. A question? [Write to me here](https://github.com/clement669/nms-mod-config-menu/issues).
+© 2026 Clément Gagnot. You can use, change and share the tool freely for any noncommercial purpose, under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). If you share it, changed or not, include that license and the "Required Notice" line that comes with it: it says who made the tool. Nobody may sell it. A question? [Write to me here](https://github.com/asterhall-nms/startuner/issues).
 
 ---
 

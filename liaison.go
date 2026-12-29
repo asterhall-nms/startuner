@@ -13,7 +13,7 @@ import (
 const (
 	linkMods  = "mod-settings.txt"
 	linkSaves = "save-editor.txt"
-	editorURL = "https://github.com/clement669/nms-save-editor/releases/latest"
+	editorURL = "https://github.com/asterhall-nms/starwright/releases/latest"
 )
 
 func writeLink(dir string) {

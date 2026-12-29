@@ -10,7 +10,7 @@ import (
 )
 
 // Le profil du joueur, tenu par Asterhall, le lanceur de la suite, dans le dossier commun.
-// Startuner le lit seulement. Format : docs/PROFIL.md du dépôt clement669/asterhall.
+// Startuner le lit seulement. Format : docs/PROFIL.md du dépôt asterhall-nms/asterhall.
 const linkLauncher = "launcher.txt"
 
 // Player est ce que l'outil affiche du profil. Version change avec l'avatar ; 0 s'il n'y en a pas.
