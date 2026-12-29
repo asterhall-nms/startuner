@@ -133,3 +133,21 @@ func TestRemove(t *testing.T) {
 		t.Fatal("encore masqué")
 	}
 }
+
+// Nos mods se reconnaissent à leur signature, même renommés.
+func TestHouse(t *testing.T) {
+	a := fakeGame(t)
+	for f, infos := range map[string]string{
+		"Nouveau nom":        "@mod Logic Blocks\n@mod.fr Asterhall Circuits\n@author Clément Gagnot\n",
+		"Asterhall Circuits": "",
+		"Autre":              "@mod Logic Blocks\n@author Quelqu'un\n",
+	} {
+		addMod(t, a, f, map[string]string{"GCPLAYERGLOBALS.GLOBAL.EXML": jet, infosName: infos})
+	}
+	if !mod(t, a, "Nouveau nom").House || !mod(t, a, "Asterhall Circuits").House || mod(t, a, "Autre").House {
+		t.Fatal("mods Asterhall")
+	}
+	if b, err := giftFS.ReadFile("cadeau/nmsMCM_wiki.txt"); err != nil || len(b) == 0 {
+		t.Fatal("fiche Stardex absente du mod offert")
+	}
+}

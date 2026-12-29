@@ -39,9 +39,11 @@ function creerBandeau({boite,decrire,textes,change,fini,verre,etroit='(max-width
   petit.addEventListener('change',()=>regler(voulu,false));
 
   /* ---- Survol : l'infobulle d'abord, puis le volet ---- */
-  let ici=null,ancre=null,auClavier=false,repos=null,t1=0,t2=0,grace=0,suivant=null,vueA=0;
+  let ici=null,ancre=null,auClavier=false,repos=null,t1=0,t2=0,grace=0,suivant=null,vueA=0,px=-1,py=-1;
   const icone=x=>{const b=x?.closest?.(ICONES);return b&&nav.contains(b)&&!b.closest('.b-pli')?b:null};
   const dedans=(r,e)=>r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  /* Le menu a pu être redessiné pendant l'attente : on reprend alors l'icône qui est sous la souris. */
+  const vivante=b=>b.isConnected?b:icone(document.elementFromPoint(px,py));
   function oublier(){
     clearTimeout(t1);clearTimeout(t2);if(!bulle.hidden)vueA=performance.now();bulle.hidden=true;
     if(ici){ici.removeAttribute('aria-describedby');if(ici.dataset.bTitle!=null){ici.title=ici.dataset.bTitle;delete ici.dataset.bTitle}}
@@ -57,11 +59,11 @@ function creerBandeau({boite,decrire,textes,change,fini,verre,etroit='(max-width
     t1=setTimeout(()=>{
       bulle.replaceChildren(Object.assign(document.createElement('b'),{textContent:d.titre}));
       if(d.texte)bulle.append(Object.assign(document.createElement('p'),{textContent:d.texte}));
-      bulle.classList.toggle('suite',!!d.contenu&&!vite);bulle.hidden=false;placer(bulle,b,10);b.setAttribute('aria-describedby',bulle.id)
+      bulle.classList.toggle('suite',!!d.contenu&&!vite);const v=vivante(b);if(!v)return;bulle.hidden=false;placer(bulle,v,10);v.setAttribute('aria-describedby',bulle.id)
     },vite||performance.now()-vueA<300?0:BULLE);
-    if(d.contenu&&!vite)t2=setTimeout(()=>b.isConnected&&montrer(b),attente)}
+    if(d.contenu&&!vite)t2=setTimeout(()=>{const v=vivante(b);if(v)montrer(v)},attente)}
   document.addEventListener('pointerover',e=>{
-    if(e.pointerType==='touch')return;const b=icone(e.target);
+    if(e.pointerType==='touch')return;px=e.clientX;py=e.clientY;const b=icone(e.target);
     if(!volet.hidden){
       if(auClavier)return;
       if(volet.contains(e.target)||b&&(b===ancre||!ancre.isConnected&&dedans(repos,e))){clearTimeout(grace);grace=0;return}

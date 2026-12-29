@@ -1,0 +1,32 @@
+This file talks to Stardex. The game doesn't use it.
+The name, the author and the settings of the mod are in nmsMCM_infos.txt.
+
+@format 1
+@page no-mans-bill
+@icon bolt
+@summary Choose what each object in your base consumes.
+@summary.fr Choisis ce que chaque objet de ta base consomme.
+@summary.es Elige lo que consume cada objeto de tu base.
+@summary.pt Escolha quanto cada objeto da sua base consome.
+@summary.de Lege fest, was jedes Objekt deiner Basis verbraucht.
+
+@text This little mod comes free with Startuner. Put a base together and compare the four rates.
+@text.fr Ce petit mod est offert avec Startuner. Compose une base et compare les quatre tarifs.
+@text.es Este pequeño mod viene de regalo con Startuner. Compón una base y compara las cuatro tarifas.
+@text.pt Este pequeno mod vem de brinde com o Startuner. Monte uma base e compare as quatro tarifas.
+@text.de Diese kleine Mod liegt Startuner bei. Stell eine Basis zusammen und vergleiche die vier Tarife.
+
+@simulator power-bill
+
+@open startuner
+  @label Change the rate in Startuner
+  @label.fr Changer le tarif dans Startuner
+  @label.es Cambiar la tarifa en Startuner
+  @label.pt Mudar a tarifa no Startuner
+  @label.de Tarif in Startuner ändern
+
+@warning Avoid 0: the object might no longer react to switches.
+@warning.fr Évite 0 : l’objet pourrait ne plus réagir aux interrupteurs.
+@warning.es Evita el 0: el objeto podría dejar de reaccionar a los interruptores.
+@warning.pt Evite o 0: o objeto pode parar de reagir aos interruptores.
+@warning.de Vermeide 0: Das Objekt könnte nicht mehr auf Schalter reagieren.
